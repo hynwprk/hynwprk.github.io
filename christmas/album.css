@@ -192,6 +192,14 @@ main:has(#stage:not([hidden])) {
   background: var(--ink);
   contain: paint;
 }
+#transport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
 .tile {
   position: absolute;
   display: block;
@@ -389,6 +397,19 @@ h2 {
   }
   .navigation {
     justify-content: space-between;
+  }
+}
+@media (max-width: 389px) {
+  footer:has(#magnification:not([hidden])) .tools,
+  #magnification {
+    gap: 0;
+  }
+  footer:has(#magnification:not([hidden])) #shuffle {
+    gap: 5px;
+  }
+  footer:has(#magnification:not([hidden])) #hint {
+    font-size: clamp(11px, 3.2vw, 12px);
+    white-space: nowrap;
   }
 }
 @media (max-width: 365px) {

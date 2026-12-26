@@ -35,8 +35,10 @@ function dissection() {
   return { side: 192 * scale, slots: slots.sort((a, b) => b.size - a.size) };
 }
 
-function makeSquare(stage, board, cards, select, hint) {
-  const { side, slots } = dissection();
+function makeSquare(stage, board, cards, select, hint, atlas) {
+  const packing = dissection();
+  const { side, slots } = packing;
+  const transport = makeTransport(stage, atlas, packing, place);
   const points = new Map();
   const minus = document.getElementById("minus"),
     plus = document.getElementById("plus");
@@ -67,7 +69,7 @@ function makeSquare(stage, board, cards, select, hint) {
     };
     card.onblur = () => hint();
   });
-  function paint(order) {
+  function place(order) {
     order.forEach((id, i) => {
       const slot = slots[i];
       const s = cards[id].style;
@@ -75,6 +77,10 @@ function makeSquare(stage, board, cards, select, hint) {
       s.top = percent(slot.y);
       s.width = s.height = percent(slot.size);
     });
+    hint();
+  }
+  function syncPlayback() {
+    transport.block(zoom > 1 || points.size > 0 || !!board.querySelector(".tile:focus-visible"));
   }
   function update() {
     const limit = ((zoom - 1) * stage.clientWidth) / 2;
@@ -85,6 +91,7 @@ function makeSquare(stage, board, cards, select, hint) {
     stage.classList.toggle("zoomed", zoom > 1);
     minus.disabled = zoom <= 1;
     plus.disabled = zoom >= 32;
+    syncPlayback();
   }
   function scale(factor, at = [0, 0], move = [0, 0]) {
     const target = Math.min(32, Math.max(1, zoom * factor));
@@ -112,6 +119,7 @@ function makeSquare(stage, board, cards, select, hint) {
       first = locationInStage(e);
     } else drag = true;
     points.set(e.pointerId, locationInStage(e));
+    syncPlayback();
     e.target.setPointerCapture(e.pointerId);
   };
   stage.onpointermove = (e) => {
@@ -129,7 +137,15 @@ function makeSquare(stage, board, cards, select, hint) {
     } else if (zoom > 1) scale(1, [0, 0], vec);
     points.set(e.pointerId, p);
   };
-  stage.onlostpointercapture = stage.onpointercancel = stage.onpointerup = (e) => points.delete(e.pointerId);
+  stage.onlostpointercapture =
+    stage.onpointercancel =
+    stage.onpointerup =
+      (e) => {
+        points.delete(e.pointerId);
+        syncPlayback();
+      };
+  board.addEventListener("focusin", syncPlayback);
+  board.addEventListener("focusout", () => queueMicrotask(syncPlayback));
   board.onclick = (e) => {
     const card = e.target.closest(".tile");
     if (!card || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -145,5 +161,9 @@ function makeSquare(stage, board, cards, select, hint) {
   plus.onclick = () => scale(2);
   window.addEventListener("resize", reset);
   update();
-  return { paint, reset };
+  function shuffle() {
+    if (zoom > 1) reset();
+    transport.shuffle();
+  }
+  return { paint: transport.paint, playback: transport.playback, shuffle, reset };
 }
