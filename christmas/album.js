@@ -225,7 +225,7 @@
       info = card.dataset;
     current = id;
     $("name").textContent = info.title;
-    $("details").textContent = info.place + (info.estimated ? " (estimated)" : "") + " · " + info.month + " 2026";
+    $("details").textContent = info.place + " · " + info.month + " 2026";
     $("style").textContent = info.style;
     $("count").textContent = number(id + 1) + " / " + cards.length;
     picture.alt = card.getAttribute("aria-label");
