@@ -482,7 +482,6 @@ h2 {
   color: var(--paper);
 }
 #geo {
-  position: relative;
   display: flex;
   align-items: center;
 }
@@ -501,66 +500,15 @@ h2 {
   letter-spacing: -0.035em;
   text-overflow: ellipsis;
 }
-.range {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  position: absolute;
-  left: -5px;
-  bottom: 49px;
-  font-size: 14px;
-}
-#spread {
-  margin: 0;
-  width: clamp(65px, 7.5vw, 145px);
-  height: 32px;
-  appearance: none;
-  background: transparent;
-  cursor: ew-resize;
-  touch-action: none;
-}
-#spread::-webkit-slider-runnable-track {
-  height: 2px;
-  background: var(--ink);
-}
-#spread::-moz-range-track {
-  height: 2px;
-  background: var(--ink);
-}
-#spread::-webkit-slider-thumb {
-  appearance: none;
-  background: var(--red);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  margin-top: -7px;
-}
-#spread::-moz-range-thumb {
-  background: var(--red);
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 0;
-}
 @media (max-aspect-ratio: 7/5) {
   #place {
     max-width: 40vw;
-  }
-  #spread {
-    width: 100px;
   }
 }
 @media (max-width: 650px) {
   #place {
     max-width: 41vw;
     font-size: 15px;
-  }
-  #spread {
-    width: clamp(95px, 31vw, 155px);
-  }
-  .range {
-    gap: 8px;
-    bottom: 45px;
   }
   nav {
     gap: clamp(5px, 2.5vw, 15px);
@@ -581,13 +529,6 @@ h2 {
   #place {
     max-width: 14vw;
     font-size: 13px;
-  }
-  #spread {
-    width: 54px;
-  }
-  .range {
-    font-size: 12px;
-    gap: 3px;
   }
   nav {
     gap: 4px;

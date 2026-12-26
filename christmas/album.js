@@ -69,24 +69,14 @@
     const card = cards[id],
       isGlobe = layout === "globe";
     const focus = isGlobe && globe.place();
-    const pins = isGlobe && globe.isMap();
     const location = card?.dataset.place || focus;
     const count = location && isGlobe ? globe.count(location) : cards.length;
     $("total").textContent = location || cards.length + " prints";
-    $("hint").textContent =
-      card && !pins
-        ? card.dataset.month
-        : location && isGlobe
-          ? count + (count === 1 ? " print" : " prints")
-          : pins
-            ? "Select a pin"
-            : isGlobe
-              ? "Drag to spin"
-              : layout === "disk"
-                ? "Drag to explore"
-                : matchMedia("(pointer: coarse)").matches
-                  ? "Pinch to zoom"
-                  : "Scroll to zoom";
+    if (card) $("hint").textContent = card.dataset.month;
+    else if (focus) $("hint").textContent = count + (count === 1 ? " print" : " prints");
+    else if (isGlobe) $("hint").textContent = "Drag to spin";
+    else if (layout === "disk") $("hint").textContent = "Drag to explore";
+    else $("hint").textContent = matchMedia("(pointer: coarse)").matches ? "Pinch to zoom" : "Scroll to zoom";
   }
   function mode(next) {
     layout = next;

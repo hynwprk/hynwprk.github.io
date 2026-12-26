@@ -61,7 +61,7 @@ function makeSurface(canvas, atlas, select, hint, unavailable) {
   }
   const tap = (p) => {
     const id = view.pick(p);
-    if (id !== undefined && !view.focusPin?.(id)) select(id);
+    if (id !== undefined) select(id);
   };
   canvas.onpointerdown = (e) => {
     if (e.button !== 0 || !e.isPrimary) return;

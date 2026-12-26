@@ -136,15 +136,6 @@ function globeLayout(names) {
       positions[i] = unit(p.map((x, j) => x + step * (f[j] - x * normal)));
     }
   }
-  const angles = positions.map((p, i) => distance(p, start[i]));
-  // Each site follows its own shortest arc to the relaxed position.
-  function interpolate(i, t) {
-    const a = angles[i];
-    if (a < 1e-7) return start[i];
-    const k = Math.sin((1 - t) * a) / Math.sin(a),
-      l = Math.sin(t * a) / Math.sin(a);
-    return start[i].map((x, j) => x * k + l * positions[i][j]);
-  }
   const nearby = positions.map((p, i) =>
     positions
       .map((_, j) => j)
@@ -167,82 +158,22 @@ function globeLayout(names) {
       }
     return result;
   });
-  return { start, positions, interpolate, nearby, corners, dot, unit };
-}
-
-// Rasterize the public-domain Natural Earth polygons once. No map API or tile requests.
-function landTexture(gl) {
-  const map = document.createElement("canvas");
-  map.width = 2048;
-  map.height = 1024;
-  const ctx = map.getContext("2d");
-  ctx.fillStyle = "#132e78";
-  ctx.fillRect(0, 0, map.width, map.height);
-  ctx.beginPath();
-  for (const ring of landRings) {
-    for (let i = 0; i < ring.length; i += 2) {
-      const x = ((ring[i] + 18000) * map.width) / 36000,
-        y = ((9000 - ring[i + 1]) * map.height) / 18000;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-  }
-  ctx.fillStyle = "#f5d888";
-  ctx.fill("evenodd");
-  gl.activeTexture(gl.TEXTURE1);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, map);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  gl.activeTexture(gl.TEXTURE0);
+  return { positions, nearby, corners, dot, unit };
 }
 
 function makeGlobe(surface, cards, hint) {
   const { gl, draw } = surface;
   const names = cards.map((card) => card.dataset.place);
   const layout = globeLayout(names);
-  const { dot, unit, corners, interpolate } = layout;
+  const { dot, unit, corners, positions } = layout;
   const picker = document.getElementById("place");
-  const range = document.getElementById("spread");
   const counts = new Map();
   for (const name of names) counts.set(name, (counts.get(name) || 0) + 1);
   for (const name of [...counts.keys()].sort()) picker.add(new Option(name + " · " + counts.get(name), name));
 
-  // Orthographic ray/sphere intersection for both layers. At full spread each
-  // cap exceeds the largest Voronoi circumradius of the relaxed point set.
-  // The nearest site maximizes dot(p, site). A depth test performs that
-  // comparison exactly, without looping over 144 scenes in every fragment.
-  const world = surface.program(
-    `#version 300 es
-    out vec2 xy;
-    void main(){
-      xy=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
-      gl_Position=vec4(xy,0.,1.);
-    }`,
-    `#version 300 es
-    precision highp float;
-    in vec2 xy;
-    out vec4 color;
-    uniform mat3 camera;
-    uniform sampler2D land;
-    uniform float pixel;
-    void main(){
-      float r2=dot(xy,xy);
-      if(r2>=1.)discard;
-      vec3 p=vec3(xy,sqrt(1.-r2));
-      vec3 n=camera*p;
-      vec2 uv=vec2(.5+atan(n.x,n.z)/6.28318531,.5-asin(clamp(n.y,-1.,1.))/3.14159265);
-      vec3 rgb=texture(land,uv).rgb;
-      vec2 lines=abs(fract(uv*vec2(24,12)+.5)-.5);
-      vec2 grid=1.-smoothstep(vec2(.002),.007+fwidth(lines),lines);
-      rgb=mix(rgb,vec3(.98,.99,1.),.23*max(grid.x,grid.y));
-      rgb*=.68+.32*max(0.,dot(p,normalize(vec3(-.28,.45,1.))));
-      float alpha=smoothstep(0.,pixel,1.-sqrt(r2));
-      color=vec4(rgb*alpha,alpha);
-      gl_FragDepth=.999;
-    }`
-  );
+  // The nearest site maximizes dot(p, site). The depth test assigns one
+  // print per pixel. Each cap covers the furthest corner of its Voronoi cell.
+  const radius = 0.279;
   const prints = surface.program(
     `#version 300 es
     uniform vec4 sites[144];
@@ -252,7 +183,6 @@ function makeGlobe(surface, cards, hint) {
     flat out vec2 offsetUV;
     flat out vec3 bisector[8];
     uniform float radius;
-    uniform float amount;
     flat out vec4 site;
     flat out int id;
     out vec2 xy;
@@ -267,7 +197,7 @@ function makeGlobe(surface, cards, hint) {
       }
       vec2 offset=vec2(gl_VertexID%2,gl_VertexID/2)*2.-1.;
       xy=site.xy+radius*offset;
-      if(site.z<-(amount<.055?0.:radius))xy=vec2(2.);
+      if(site.z < -radius)xy=vec2(2.);
       gl_Position=vec4(xy,0.,1.);
     }`,
     `#version 300 es
@@ -279,7 +209,7 @@ function makeGlobe(surface, cards, hint) {
     flat in vec3 bisector[8];
     in vec2 xy;
     out vec4 color;
-    uniform float radius,pixel,amount;
+    uniform float radius,pixel;
     uniform sampler2D atlas;
     void main(){
       float r2=dot(xy,xy);
@@ -287,41 +217,31 @@ function makeGlobe(surface, cards, hint) {
       vec3 p=vec3(xy,sqrt(1.-r2));
       vec3 n=site.xyz;
       float z=dot(p,n);
-      float chord=sqrt(max(0.,2.-2.*z));
-      bool pin=amount<.055;
-      float d=pin?length(xy-n.xy):chord;
+      float d=sqrt(max(0.,2.-2.*z));
       if(d>=radius)discard;
       gl_FragDepth=.15+d;
-      vec3 rgb;
-      if(pin){
-        rgb=mix(vec3(1.,.19,.035),vec3(1.),smoothstep(.64,.83,d/radius));
-      }else{
-        // Parallel transport the screen axes to the site. The print remains
-        // upright when spinning through a pole, without a longitude seam.
-        vec2 basis=p.xy-n.xy*((p.z+z)/max(.001,1.+n.z));
-        float size=abs(site.w);
-        vec2 uv=.5+vec2(1.,-1.)*(basis-offsetUV)/size;
-        float lod=clamp(log2(pixel*224./(size*max(.16,p.z))),0.,5.);
-        float pad=max(.012,exp2(ceil(lod))*.5/256.);
-        vec2 cell=vec2(id%12,id/12);
-        rgb=textureLod(atlas,(cell+clamp(uv,pad,1.-pad))/12.,lod).rgb;
-        float light=dot(p,normalize(vec3(-.36,.52,1.)));
-        rgb*=.5+.39*max(0.,light)+.18*p.z;
-        rgb+=pow(1.-p.z,3.)*vec3(.12,.15,.19);
-        rgb*=1.-.09*smoothstep(.5,.95,d/radius);
-        if(amount>.8){
-          float boundary=1.;
-          for(int i=0;i<8;i++)boundary=min(boundary,dot(bisector[i],p));
-          float stroke=1.-smoothstep(.0004,.0012+pixel*.73,boundary);
-          rgb=mix(rgb,vec3(.045),stroke*smoothstep(.8,1.,amount)*.93);
-        }
-      }
+      // Parallel transport the screen axes to the site. The print remains
+      // upright when spinning through a pole, without a longitude seam.
+      vec2 basis=p.xy-n.xy*((p.z+z)/max(.001,1.+n.z));
+      float size=abs(site.w);
+      vec2 uv=.5+vec2(1.,-1.)*(basis-offsetUV)/size;
+      float lod=clamp(log2(pixel*224./(size*max(.16,p.z))),0.,5.);
+      float pad=max(.012,exp2(ceil(lod))*.5/256.);
+      vec2 cell=vec2(id%12,id/12);
+      vec3 rgb=textureLod(atlas,(cell+clamp(uv,pad,1.-pad))/12.,lod).rgb;
+      float light=dot(p,normalize(vec3(-.36,.52,1.)));
+      rgb*=.5+.39*max(0.,light)+.18*p.z;
+      rgb+=pow(1.-p.z,3.)*vec3(.12,.15,.19);
+      rgb*=1.-.09*smoothstep(.5,.95,d/radius);
+      float boundary=1.;
+      for(int i=0;i<8;i++)boundary=min(boundary,dot(bisector[i],p));
+      float stroke=1.-smoothstep(.0004,.0012+pixel*.73,boundary);
+      rgb=mix(rgb,vec3(.045),stroke*.93);
       if(site.w<0.)rgb=mix(rgb,vec3(dot(rgb,vec3(.3,.6,.1))),.82)*.36;
       float alpha=smoothstep(0.,pixel,1.-sqrt(r2));
       color=vec4(rgb*alpha,alpha);
     }`
   );
-  landTexture(gl);
   // Eight nearest neighbours contain every Delaunay edge of this layout.
   // The bisectors only draw the fine ink lines, never decide cell ownership.
   const adjacency = gl.createVertexArray();
@@ -340,28 +260,20 @@ function makeGlobe(surface, cards, hint) {
   gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 0, 0);
   gl.vertexAttribDivisor(3, 1);
   gl.bindVertexArray(null);
-  function uniforms(program, names) {
-    return Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)]));
-  }
-  const earth = uniforms(world, ["camera", "pixel", "land"]);
-  const tiles = uniforms(prints, ["sites[0]", "amount", "radius", "pixel"]);
+  const siteUniform = gl.getUniformLocation(prints, "sites[0]");
+  const pixelUniform = gl.getUniformLocation(prints, "pixel");
+  gl.useProgram(prints);
+  gl.uniform1f(gl.getUniformLocation(prints, "radius"), radius);
   const sites = new Float32Array(names.length * 4);
   const pi = Math.PI;
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const clamp = (x) => Math.min(1, Math.max(-1, x));
   let yaw,
     pitch,
-    amount = 1,
-    radius,
-    animation,
     focus = "";
-  function current(i) {
-    return interpolate(i, amount);
-  }
   function groupCenter() {
     const sum = [0, 0, 0];
     names.forEach((name, i) => {
-      if (name === focus) current(i).forEach((x, j) => (sum[j] += x));
+      if (name === focus) positions[i].forEach((x, j) => (sum[j] += x));
     });
     return unit(sum);
   }
@@ -373,16 +285,15 @@ function makeGlobe(surface, cards, hint) {
     const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
     const up = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), -Math.cos(yaw) * Math.sin(pitch)];
     const front = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
-    radius = amount < 0.055 ? Math.max(0.016, 11 / gl.canvas.clientWidth) : 0.018 + 0.261 * Math.pow(amount, 1.38);
     names.forEach((name, i) => {
-      const p = current(i);
+      const p = positions[i];
       const x = dot(p, right),
         y = dot(p, up),
         z = dot(p, front);
       let width = 2.06 * radius,
         ox = 0,
         oy = 0;
-      if (z > -radius && amount > 0.82) {
+      if (z > -radius) {
         let left = 1,
           rightEdge = -1,
           low = 1,
@@ -396,10 +307,9 @@ function makeGlobe(surface, cards, hint) {
           low = Math.min(low, v);
           high = Math.max(high, v);
         }
-        const blend = (amount - 0.82) / 0.18;
-        width += blend * (1.04 * Math.max(rightEdge - left, high - low) - width);
-        ox = (blend * (rightEdge + left)) / 2;
-        oy = (blend * (high + low)) / 2;
+        width = 1.04 * Math.max(rightEdge - left, high - low);
+        ox = (rightEdge + left) / 2;
+        oy = (high + low) / 2;
       }
       framing[2 * i] = ox;
       framing[2 * i + 1] = oy;
@@ -410,32 +320,21 @@ function makeGlobe(surface, cards, hint) {
     gl.clearColor(0, 0, 0, 0);
     gl.enable(gl.DEPTH_TEST);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (amount < 1) {
-      gl.useProgram(world);
-      gl.uniformMatrix3fv(earth.camera, false, [...right, ...up, ...front]);
-      gl.uniform1f(earth.pixel, pixel);
-      gl.uniform1i(earth.land, 1);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
     gl.useProgram(prints);
-    gl.uniform1f(tiles.radius, radius);
-    gl.uniform1f(tiles.amount, amount);
-    gl.uniform1f(tiles.pixel, pixel);
-    gl.uniform4fv(tiles["sites[0]"], sites);
+    gl.uniform1f(pixelUniform, pixel);
+    gl.uniform4fv(siteUniform, sites);
     gl.bindVertexArray(adjacency);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, names.length);
     gl.bindVertexArray(null);
   }
   function pick([x, y]) {
     if (x * x + y * y > 1) return;
-    const pin = amount < 0.055,
-      z = Math.sqrt(1 - x * x - y * y);
-    let best = pin ? Math.max(radius * 1.35, 28 / gl.canvas.clientWidth) : radius,
+    const z = Math.sqrt(1 - x * x - y * y);
+    let best = radius,
       id;
     for (let i = 0; i < names.length; i++) {
       const k = 4 * i;
-      if (pin && sites[k + 2] < 0) continue;
-      const d = Math.hypot(x - sites[k], y + sites[k + 1], pin ? 0 : z - sites[k + 2]);
+      const d = Math.hypot(x - sites[k], y + sites[k + 1], z - sites[k + 2]);
       if (d < best) {
         best = d;
         id = i;
@@ -444,65 +343,24 @@ function makeGlobe(surface, cards, hint) {
     return id;
   }
   function move(a, b) {
-    cancelAnimationFrame(animation);
     yaw = (yaw + (a[0] - b[0]) * 1.4) % (2 * pi);
     pitch = (clamp(((pitch + (b[1] - a[1]) * 1.4) * 2) / pi) * pi) / 2;
     draw();
   }
-  function spread(value) {
-    amount = value;
-    range.value = Math.round(100 * amount);
-    range.setAttribute(
-      "aria-valuetext",
-      amount === 0 ? "Geographic locations" : amount === 1 ? "Full tessellation" : range.value + " percent spread"
-    );
-    if (focus) aim(groupCenter());
-    draw();
-  }
-  function animateTo(value) {
-    cancelAnimationFrame(animation);
-    const from = amount,
-      begin = performance.now();
-    function frame(time) {
-      const f = reduce.matches ? 1 : Math.min(1, (time - begin) / 680);
-      spread(from + (value - from) * f * f * (3 - 2 * f));
-      if (f < 1) animation = requestAnimationFrame(frame);
-      else {
-        spread(value);
-        hint();
-      }
-    }
-    animation = requestAnimationFrame(frame);
-  }
   function locate(name) {
-    cancelAnimationFrame(animation);
     focus = picker.value = name;
     if (name) aim(groupCenter());
     draw();
     hint();
   }
   picker.onchange = () => locate(picker.value);
-  range.oninput = () => {
-    cancelAnimationFrame(animation);
-    spread(+range.value / 100);
-    hint();
-  };
-  document.getElementById("map").onclick = () => animateTo(0);
-  document.getElementById("full").onclick = () => animateTo(1);
-  function focusPin(id) {
-    if (amount >= 0.055) return false;
-    locate(names[id]);
-    animateTo(1);
-    return true;
-  }
   function reset() {
-    cancelAnimationFrame(animation);
     focus = picker.value = "";
     yaw = -1.34;
     pitch = 0.36;
-    spread(1);
+    draw();
   }
   reset();
   const label = "Globe of 144 prints. Drag or use the arrow keys to spin. Press Enter to open the center print.";
-  return { label, render, reset, move, pick, focusPin, place: () => focus, isMap: () => amount < 0.055, count: (name) => counts.get(name) };
+  return { label, render, reset, move, pick, place: () => focus, count: (name) => counts.get(name) };
 }
