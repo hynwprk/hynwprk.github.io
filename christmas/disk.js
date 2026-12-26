@@ -2,9 +2,8 @@
 // by a hyperbolic translation. The quotient of one octagon is a genus-two surface.
 // Cyclic offsets on each side-pair select a 16-sheet cover, 9 scenes per sheet.
 // See A. Felikson, Geometry, "Hyperbolic surfaces" (Durham University).
-function makeDisk(canvas, atlas, select, hint, unavailable) {
-  const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, preserveDrawingBuffer: false });
-  if (!gl) throw Error("WebGL 2 unavailable");
+function makeDisk(surface) {
+  const { gl, draw } = surface;
   const side = Math.PI / 4,
     t = Math.sqrt(1 - Math.tan(side / 2) ** 2);
   const inner = 0.248,
@@ -138,110 +137,33 @@ function makeDisk(canvas, atlas, select, hint, unavailable) {
       float alpha=smoothstep(0.,pixel,1.-sqrt(r2));
       color=vec4(rgb*alpha,alpha);
     }`;
-  function shader(type, code) {
-    const result = gl.createShader(type);
-    gl.shaderSource(result, code);
-    gl.compileShader(result);
-    if (!gl.getShaderParameter(result, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(result));
-    return result;
-  }
-  const program = gl.createProgram();
-  gl.attachShader(program, shader(gl.VERTEX_SHADER, vertex));
-  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, fragment));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-  gl.useProgram(program);
+  const program = surface.program(vertex, fragment);
   const uniform = (name) => gl.getUniformLocation(program, name);
   const uOrigin = uniform("origin"),
     uSpin = uniform("spin"),
     uSheet = uniform("sheet"),
     uPixel = uniform("pixel");
   const uCards = uniform("cards[0]");
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  if (gl.getError() !== gl.NO_ERROR) throw Error("Texture unavailable");
-  let pending = false;
-  function draw() {
-    if (pending || canvas.hidden) return;
-    pending = true;
-    requestAnimationFrame(() => {
-      pending = false;
-      if (canvas.hidden) return;
-      gl.uniform2fv(uOrigin, origin);
-      gl.uniform2fv(uSpin, unit(turn));
-      gl.uniform1i(uSheet, sheet);
-      gl.uniform1f(uPixel, 2 / canvas.width);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    });
-  }
-  function resize() {
-    if (canvas.hidden) return;
-    const d = Math.min(2100, Math.round(canvas.clientWidth * Math.min(2.5, devicePixelRatio || 1)));
-    if (d !== canvas.width || d !== canvas.height) {
-      canvas.width = canvas.height = d;
-      gl.viewport(0, 0, d, d);
-    }
-    draw();
+  function render(pixel) {
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(program);
+    gl.uniform2fv(uOrigin, origin);
+    gl.uniform2fv(uSpin, unit(turn));
+    gl.uniform1i(uSheet, sheet);
+    gl.uniform1f(uPixel, pixel);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function paint(ids) {
     map = ids;
+    gl.useProgram(program);
     gl.uniform4iv(uCards, Int32Array.from(ids));
     draw();
   }
-  function point(e, clamp = false) {
-    const r = canvas.getBoundingClientRect();
-    const p = [((e.clientX - r.left) * 2) / r.width - 1, ((e.clientY - r.top) * 2) / r.height - 1];
-    const dist = Math.hypot(...p);
-    return clamp && dist > 0.94 ? p.map((x) => (0.94 * x) / dist) : p;
-  }
-  let grab = null;
-  canvas.onpointerdown = (e) => {
-    if (e.button !== 0 || !e.isPrimary) return;
-    const p = point(e);
-    if (dot(p, p) > 1) return;
-    canvas.setPointerCapture(e.pointerId);
-    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, p: point(e, true), moved: false };
-  };
-  canvas.onpointermove = (e) => {
-    if (!grab) {
-      if (e.pointerType === "mouse") hint(pick(point(e)));
-      return;
-    }
-    if (e.pointerId !== grab.id) return;
-    if (!grab.moved && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 4) return;
-    grab.moved = true;
-    const p = point(e, true);
-    move(grab.p, p);
-    grab.p = p;
-    hint();
-  };
-  canvas.onpointerup = (e) => {
-    if (grab?.id !== e.pointerId) return;
-    const tap = !grab.moved;
-    grab = null;
-    if (tap) select(pick(point(e)));
-  };
-  canvas.onlostpointercapture = canvas.onpointercancel = (e) => {
-    if (grab?.id === e.pointerId) grab = null;
-  };
-  canvas.onpointerleave = () => hint();
-  canvas.onkeydown = (e) => {
-    const shift = { ArrowRight: [0.28, 0], ArrowLeft: [-0.28, 0], ArrowUp: [0, -0.28], ArrowDown: [0, 0.28] }[e.key];
-    if (shift) move(shift, [0, 0]);
-    else if (e.key === "Home") reset();
-    else if (e.key === "Enter" || e.key === " ") select(pick([0, 0]));
-    else return;
-    e.preventDefault();
-    hint(pick([0, 0]));
-  };
-  canvas.addEventListener("webglcontextlost", unavailable);
-  new ResizeObserver(resize).observe(canvas);
   function reset() {
     origin = [0, 0];
     turn = sheet = 0;
     draw();
   }
-  return { paint, resize, reset };
+  const label = "Hyperbolic disk. Drag or use the arrow keys to move. Press Enter to view the center print.";
+  return { label, paint, render, pick, move, reset };
 }

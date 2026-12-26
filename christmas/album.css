@@ -137,6 +137,7 @@ nav span {
   aspect-ratio: 1;
   border: 2px solid;
 }
+#globe span,
 #disk span {
   border-radius: 50%;
 }
@@ -458,5 +459,144 @@ h2 {
   }
   #count {
     font-size: 12px;
+  }
+}
+
+#globe span {
+  position: relative;
+}
+#globe span::before,
+#globe span::after {
+  content: "";
+  position: absolute;
+  inset: -1px 22%;
+  border: 1.6px solid;
+  border-radius: 50%;
+}
+#globe span::after {
+  inset: calc(50% - 1px) 0 auto;
+  border-width: 1.5px 0 0;
+  border-radius: 0;
+}
+#globe[aria-pressed="true"] span {
+  color: var(--paper);
+}
+#geo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+#place {
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--ink);
+  min-height: 44px;
+  max-width: min(14vw, 186px);
+  width: fit-content;
+  field-sizing: content;
+  padding: 0 3px 0 0;
+  font: inherit;
+  font-size: 17px;
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  position: absolute;
+  left: -5px;
+  bottom: 49px;
+  font-size: 14px;
+}
+#spread {
+  margin: 0;
+  width: clamp(65px, 7.5vw, 145px);
+  height: 32px;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+}
+#spread::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--ink);
+}
+#spread::-moz-range-track {
+  height: 2px;
+  background: var(--ink);
+}
+#spread::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--red);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  margin-top: -7px;
+}
+#spread::-moz-range-thumb {
+  background: var(--red);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 0;
+}
+@media (max-aspect-ratio: 7/5) {
+  #place {
+    max-width: 40vw;
+  }
+  #spread {
+    width: 100px;
+  }
+}
+@media (max-width: 650px) {
+  #place {
+    max-width: 41vw;
+    font-size: 15px;
+  }
+  #spread {
+    width: clamp(95px, 31vw, 155px);
+  }
+  .range {
+    gap: 8px;
+    bottom: 45px;
+  }
+  nav {
+    gap: clamp(5px, 2.5vw, 15px);
+  }
+}
+@media (max-width: 360px) {
+  nav {
+    gap: 2px;
+  }
+  nav button {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 45px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #place {
+    max-width: 14vw;
+    font-size: 13px;
+  }
+  #spread {
+    width: 54px;
+  }
+  .range {
+    font-size: 12px;
+    gap: 3px;
+  }
+  nav {
+    gap: 4px;
+  }
+  nav button {
+    font-size: 12px;
+  }
+  main,
+  main:has(#stage:not([hidden])) {
+    width: min(93dvh, 100vw - 320px);
   }
 }

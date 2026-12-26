@@ -10,6 +10,9 @@
   const nav = document.querySelector("nav"),
     footer = document.querySelector("footer");
   let disk,
+    globe,
+    surface,
+    layout = "square",
     current = 0,
     order = [];
   const number = (n) => String(n).padStart(3, "0");
@@ -53,6 +56,8 @@
     order = front.concat(rest);
     paint();
     disk?.reset();
+    globe?.reset();
+    hint();
     square.reset();
   }
   function paint() {
@@ -61,29 +66,43 @@
     hint();
   }
   function hint(id) {
-    const card = cards[id];
-    $("total").textContent = card ? card.dataset.place : cards.length + " prints";
-    $("hint").textContent = card
-      ? card.dataset.month
-      : !canvas.hidden
-        ? "Drag to explore"
-        : matchMedia("(pointer: coarse)").matches
-          ? "Pinch to zoom"
-          : "Scroll to zoom";
+    const card = cards[id],
+      isGlobe = layout === "globe";
+    const focus = isGlobe && globe.place();
+    const pins = isGlobe && globe.isMap();
+    const location = card?.dataset.place || focus;
+    const count = location && isGlobe ? globe.count(location) : cards.length;
+    $("total").textContent = location || cards.length + " prints";
+    $("hint").textContent =
+      card && !pins
+        ? card.dataset.month
+        : location && isGlobe
+          ? count + (count === 1 ? " print" : " prints")
+          : pins
+            ? "Select a pin"
+            : isGlobe
+              ? "Drag to spin"
+              : layout === "disk"
+                ? "Drag to explore"
+                : matchMedia("(pointer: coarse)").matches
+                  ? "Pinch to zoom"
+                  : "Scroll to zoom";
   }
-  function mode(useDisk) {
-    canvas.hidden = !useDisk;
-    stage.hidden = useDisk;
-    $("magnification").hidden = useDisk;
-    $("disk").setAttribute("aria-pressed", String(useDisk));
-    $("square").setAttribute("aria-pressed", String(!useDisk));
-    if (useDisk) disk.resize();
+  function mode(next) {
+    layout = next;
+    canvas.hidden = next === "square";
+    stage.hidden = next !== "square";
+    $("magnification").hidden = stage.hidden;
+    $("geo").hidden = next !== "globe";
+    $("shuffle").hidden = next === "globe";
+    for (const name of ["globe", "disk", "square"]) $(name).setAttribute("aria-pressed", String(name === next));
+    surface?.display(next === "globe" ? globe : next === "disk" ? disk : null);
     hint();
   }
   function fallback() {
-    disk = null;
+    disk = globe = null;
     nav.hidden = true;
-    mode(false);
+    mode("square");
   }
   async function start() {
     try {
@@ -104,7 +123,14 @@
         css.textContent = ".tile{background-image:url(" + JSON.stringify(atlas.src) + ")}";
         document.head.append(css);
       }
-      disk = makeDisk(canvas, atlas, open, hint, fallback);
+      surface = makeSurface(canvas, atlas, open, hint, fallback);
+      disk = makeDisk(surface);
+      try {
+        globe = makeGlobe(surface, cards, hint);
+      } catch (error) {
+        $("globe").hidden = true;
+        console.warn("Globe unavailable.", error);
+      }
     } catch (error) {
       console.warn("Using the square layout.", error);
       if (!atlas.naturalWidth)
@@ -117,10 +143,11 @@
     nav.hidden = !disk;
     $("loading").hidden = true;
     footer.hidden = false;
-    mode(!!disk);
+    mode(globe ? "globe" : disk ? "disk" : "square");
   }
-  $("disk").onclick = () => mode(true);
-  $("square").onclick = () => mode(false);
+  $("globe").onclick = () => mode("globe");
+  $("disk").onclick = () => mode("disk");
+  $("square").onclick = () => mode("square");
   $("reset").onclick = curate;
   $("shuffle").onclick = () => {
     for (let i = order.length - 1; i > 0; i--) {
@@ -135,14 +162,21 @@
     history.pushState({ gallery: true }, "", hash(id));
     show(id);
   }
+  function activeGroup(id) {
+    const focus = layout === "globe" && globe.place();
+    if (focus && cards[id].dataset.place === focus) return cards.filter((card) => card.dataset.place === focus);
+    return cards;
+  }
   function show(id) {
     const card = cards[id],
       info = card.dataset;
     current = id;
     $("name").textContent = info.title;
-    $("details").textContent = info.place + " · " + info.month + " 2026";
+    $("details").textContent = info.place + (info.estimated ? " (estimated)" : "") + " · " + info.month + " 2026";
     $("style").textContent = info.style;
-    $("count").textContent = number(id + 1) + " / " + cards.length;
+    const group = activeGroup(id);
+    $("count").textContent = number(group.indexOf(card) + 1) + " / " + group.length;
+    $("prev").disabled = $("next").disabled = group.length < 2;
     picture.alt = card.getAttribute("aria-label");
     picture.src = card.href;
     if (!dialog.open) dialog.showModal();
@@ -161,7 +195,9 @@
     }
   }
   function step(direction) {
-    const id = (current + direction + cards.length) % cards.length;
+    const group = activeGroup(current);
+    const index = (group.indexOf(cards[current]) + direction + group.length) % group.length;
+    const id = cards.indexOf(group[index]);
     history.replaceState(history.state, "", hash(id));
     show(id);
   }
