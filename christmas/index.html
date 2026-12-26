@@ -4,19 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>2026 — Hyunwoo Park</title>
-    <meta name="description" content="144 prints from Hyunwoo Park’s 2026. Spin the globe, explore the hyperbolic disk or zoom the perfect square." />
+    <meta
+      name="description"
+      content="144 prints from Hyunwoo Park’s 2026. Spin the sphere, explore the hyperbolic disk or zoom the perfect square."
+    />
     <meta name="theme-color" content="#f4f3ee" />
     <meta property="og:title" content="2026 — Hyunwoo Park" />
     <meta property="og:description" content="One year in 144 prints" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://hynwprk.github.io/christmas/art/pacific-sunset.webp" />
     <link rel="icon" href="mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="album.css" />
-    <script defer src="surface.js"></script>
-    <script defer src="globe.js"></script>
+    <link rel="stylesheet" href="album.css?v=sphere144" />
+    <script defer src="surface.js?v=sphere144"></script>
+    <script defer src="sphere.js?v=sphere144"></script>
     <script defer src="disk.js"></script>
     <script defer src="square.js"></script>
-    <script defer src="album.js"></script>
+    <script defer src="album.js?v=sphere144"></script>
   </head>
   <body>
     <header>
@@ -28,7 +31,7 @@
         ></a>
       </div>
       <nav aria-label="Layout" hidden>
-        <button id="globe" aria-pressed="true"><span></span>Globe</button>
+        <button id="sphere" aria-pressed="true"><span></span>Sphere</button>
         <button id="disk" aria-pressed="false"><span></span>Disk</button>
         <button id="square" aria-pressed="false"><span></span>Square</button>
       </nav>
@@ -39,7 +42,7 @@
       <canvas
         id="field"
         tabindex="0"
-        aria-label="Hyperbolic photo disk. Drag or use the arrow keys to move. Press Enter for the center print. Use Square to browse all prints."
+        aria-label="Photo sphere. Drag or use the arrow keys to spin. Press Enter for the center print. Use Square to browse all prints."
         hidden
       ></canvas>
       <div id="stage" hidden>
@@ -1502,11 +1505,12 @@
     </main>
     <footer hidden>
       <div class="tools">
-        <div id="geo" hidden>
-          <select id="place" aria-label="Highlight and center a place">
-            <option value="">All places</option>
-          </select>
-        </div>
+        <button id="play" aria-label="Pause rotation" title="Pause rotation" hidden>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path class="pause" d="M6.5 4h3.5v16H6.5zM14 4h3.5v16H14z" />
+            <path class="resume" d="M6.5 3.5v17L20 12z" />
+          </svg>
+        </button>
         <button id="shuffle">
           <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
             <path d="M2 6h3c5 0 8 12 13 12h4m-4-4 4 4-4 4M2 18h3c2 0 3-2 5-4M14 10c2-2 3-4 5-4h3m-4-4 4 4-4 4" /></svg
@@ -1530,7 +1534,7 @@
           </svg>
         </button>
       </div>
-      <div class="legend"><span id="total">144 prints</span><span id="hint">Drag to explore</span></div>
+      <div class="legend"><span id="total">144 prints</span><span id="hint">Drag to spin</span></div>
     </footer>
     <dialog aria-labelledby="name" aria-describedby="details style">
       <div class="viewer">
