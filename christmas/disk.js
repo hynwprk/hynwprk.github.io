@@ -9,11 +9,6 @@ function makeDisk(surface) {
   const inner = 0.248,
     curve = 0.35,
     shifts = [1, 3, 5, 7, -1, -3, -5, -7];
-  // Invert q = p / (1 + curve * |p|²) at the midpoint of a sector's
-  // centerline. This is the point where the middle of the photo lands.
-  const reach = t / (1 + Math.sqrt(1 - t * t));
-  const mid = (inner + reach / (1 + curve * reach * reach)) / 2;
-  const anchor = (2 * mid) / (1 + Math.sqrt(1 - 4 * curve * mid * mid));
   const sector = ([x, y]) => (Math.floor(Math.atan2(y, x) / side + 0.5) + 8) % 8;
   const unit = (angle) => [Math.cos(angle), Math.sin(angle)];
   const normals = shifts.map((_, k) => unit(k * side));
@@ -73,26 +68,17 @@ function makeDisk(surface) {
     precision highp int;
     in vec2 disk;
     uniform sampler2D prints;
-    uniform vec2 origin, halfTurn;
+    uniform vec2 origin, spin;
     uniform float pixel;
     uniform int sheet;
     uniform ivec4 cards[36];
     out vec4 color;
-    const float t=${t}, inner=${inner}, curve=${curve}, anchor=${anchor};
+    const float t=${t}, inner=${inner}, curve=${curve};
     const float k=0.7071067811865476, tangent=0.414213562373095;
     const vec2 axes[8]=vec2[8](vec2(1,0),vec2(k,k),vec2(0,1),vec2(-k,k),
       vec2(-1,0),vec2(-k,-k),vec2(0,-1),vec2(k,-k));
     const int stepIndex[8]=int[8](${shifts.join(",")});
     vec2 multiply(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
-    vec2 conjugate(vec2 p){return vec2(p.x,-p.y);}
-    vec2 heading(vec2 d){return multiply(d,d)/dot(d,d);}
-    // Inverse of the elliptical square-to-disk map. Rotating in the
-    // intermediate disk keeps all four corners inside the original print.
-    vec2 toSquare(vec2 p){
-      vec2 a=2.+p*p-p.yx*p.yx;
-      vec2 b=2.82842712474619*p;
-      return .5*(sqrt(max(a+b,vec2(0.)))-sqrt(max(a-b,vec2(0.))));
-    }
     vec2 translate(vec2 a,vec2 z){
       vec2 v=vec2(1.+dot(a,z),a.y*z.x-a.x*z.y);
       return multiply(z+a,v)/dot(v,v);
@@ -106,20 +92,13 @@ function makeDisk(surface) {
     void main(){
       float r2=dot(disk,disk);
       if (r2>=1.) {color=vec4(0.);return;}
-      vec2 p=translate(origin,multiply(multiply(halfTurn,halfTurn),disk));
-      // Carry the inverse Möbius transform through every fold. It takes
-      // local points z back to the screen as (A*z+B)/conj(A+B*conj(z)).
-      vec2 A=conjugate(halfTurn), B=-multiply(A,origin);
+      vec2 p=translate(origin,multiply(spin,disk));
       int page=sheet;
       for(int i=0;i<18;i++){
         int s=sector(p);
         vec2 n=axes[s];
         if (dot(p,n)<=0.5*t*(1.+dot(p,p))) break;
-        vec2 offset=t*n;
-        p=translate(-offset,p);
-        vec2 nextB=B+multiply(A,offset);
-        A+=multiply(B,conjugate(offset));
-        B=nextB;
+        p=translate(-t*n,p);
         page=(page+16+stepIndex[s])%16;
       }
       int s=sector(p), slot=page*9;
@@ -130,11 +109,7 @@ function makeDisk(surface) {
       vec2 uv;
       float gap;
       if(h<inner){
-        // The central octagon has a single print, even across sector seams.
-        vec2 axis=heading(A);
-        vec2 u=abs(axis);
-        float span=max(u.x,u.y)+tangent*min(u.x,u.y);
-        uv=.5+multiply(axis,q)/(2.*inner*span);
+        uv=0.5+q/(2.*inner);
         gap=inner-h;
       }else{
         // One square print per sector. Straighten a circular boundary
@@ -143,19 +118,8 @@ function makeDisk(surface) {
         float a=1.+slope*slope;
         float reach=t/(1.+sqrt(max(0.,1.-t*t*a)));
         float edge=reach/(1.+curve*reach*reach*a);
-        vec2 local=clamp(vec2(2.*(h-inner)/(edge-inner)-1.,slope/tangent),-1.,1.);
-        vec2 roundTile=local*sqrt(1.-.5*local.yx*local.yx);
-        // The derivative at the photo center gives its orientation on
-        // screen, including the camera turn and every octagon crossing.
-        vec2 c=anchor*n;
-        vec2 dc=A+multiply(B,conjugate(c));
-        vec2 rim=multiply(heading(dc),multiply(n,roundTile));
-        // Use screen axes around faces and horizons. Evaluate the projected
-        // difference directly to retain precision in tiny peripheral cells.
-        vec2 dp=A+multiply(B,conjugate(p));
-        vec2 delta=multiply(p-c,multiply(dc,dp))/(dot(dp,dp)*anchor*tangent);
-        vec2 center=delta*inversesqrt(1.+dot(delta,delta));
-        uv=.5+.5*toSquare(mix(center,rim,dot(roundTile,roundTile)));
+        vec2 local=vec2((h-inner)/(edge-inner)-0.5,0.5*slope/tangent);
+        uv=0.5+multiply(axes[s-s%2],local);
         gap=min(min(h-inner,edge-h),h*(tangent-abs(slope)));
         slot+=s+1;
       }
@@ -176,7 +140,7 @@ function makeDisk(surface) {
   const program = surface.program(vertex, fragment);
   const uniform = (name) => gl.getUniformLocation(program, name);
   const uOrigin = uniform("origin"),
-    uHalfTurn = uniform("halfTurn"),
+    uSpin = uniform("spin"),
     uSheet = uniform("sheet"),
     uPixel = uniform("pixel");
   const uCards = uniform("cards[0]");
@@ -184,7 +148,7 @@ function makeDisk(surface) {
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(program);
     gl.uniform2fv(uOrigin, origin);
-    gl.uniform2fv(uHalfTurn, unit(turn / 2));
+    gl.uniform2fv(uSpin, unit(turn));
     gl.uniform1i(uSheet, sheet);
     gl.uniform1f(uPixel, pixel);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
