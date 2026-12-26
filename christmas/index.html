@@ -1,0 +1,1572 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>2026 — Hyunwoo Park</title>
+    <meta name="description" content="144 prints from Hyunwoo Park’s 2026. Spin the globe, explore the hyperbolic disk or zoom the perfect square." />
+    <meta name="theme-color" content="#f4f3ee" />
+    <meta property="og:title" content="2026 — Hyunwoo Park" />
+    <meta property="og:description" content="One year in 144 prints" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://hynwprk.github.io/christmas/art/pacific-sunset.webp" />
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="album.css" />
+    <script defer src="surface.js"></script>
+    <script defer src="land.min.js"></script>
+    <script defer src="globe.js"></script>
+    <script defer src="disk.js"></script>
+    <script defer src="square.js"></script>
+    <script defer src="album.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="signature">
+        <h1>2026</h1>
+        <a class="author" href="https://hynwprk.github.io/"
+          >Hyunwoo Park<svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+            <path d="M5 19L19 5M6 5h13v13" /></svg
+        ></a>
+      </div>
+      <nav aria-label="Layout" hidden>
+        <button id="globe" aria-pressed="true"><span></span>Globe</button>
+        <button id="disk" aria-pressed="false"><span></span>Disk</button>
+        <button id="square" aria-pressed="false"><span></span>Square</button>
+      </nav>
+    </header>
+    <main>
+      <div id="loading" role="status">144 prints</div>
+      <img hidden id="atlas" src="art/atlas.webp" alt="" fetchpriority="high" />
+      <canvas
+        id="field"
+        tabindex="0"
+        aria-label="Hyperbolic photo disk. Drag or use the arrow keys to move. Press Enter for the center print. Use Square to browse all prints."
+        hidden
+      ></canvas>
+      <div id="stage" hidden>
+        <div id="tiles">
+          <a
+            class="tile"
+            href="art/the-peak.webp"
+            data-key="the-peak"
+            data-title="From the Peak"
+            data-place="Hong Kong"
+            data-month="January"
+            data-style="Lingnan ink and wash"
+            aria-label="Two friends spread their arms above Victoria Harbour in the evening haze."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-last-light.webp"
+            data-key="the-last-light"
+            data-title="The last light"
+            data-place="Hong Kong"
+            data-month="January"
+            data-style="Harbour linocut"
+            aria-label="Pink shirt and open arms above the harbour."
+          ></a>
+          <a
+            class="tile"
+            href="art/street-window.webp"
+            data-key="street-window"
+            data-title="Street window"
+            data-place="Hong Kong"
+            data-month="January"
+            data-style="Harbour linocut"
+            aria-label="Two at a window table after dark."
+          ></a>
+          <a
+            class="tile"
+            href="art/two-broths.webp"
+            data-key="two-broths"
+            data-title="Two broths"
+            data-place="Shenzhen"
+            data-month="January"
+            data-style="Harbour linocut"
+            aria-label="Two friends and a steaming hotpot."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-causeway.webp"
+            data-key="the-causeway"
+            data-title="The causeway"
+            data-place="Shenzhen"
+            data-month="January"
+            data-style="Harbour linocut"
+            aria-label="Sunset caught between the bridge piers."
+          ></a>
+          <a
+            class="tile"
+            href="art/six-at-the-table.webp"
+            data-key="six-at-the-table"
+            data-title="Six at the table"
+            data-place="Shenzhen"
+            data-month="January"
+            data-style="Harbour linocut"
+            aria-label="Six friends at a chequered table."
+          ></a>
+          <a
+            class="tile"
+            href="art/red-cans.webp"
+            data-key="red-cans"
+            data-title="Red cans"
+            data-place="Shenzhen"
+            data-month="January"
+            data-style="Harbour linocut"
+            aria-label="Two friends holding up cans beneath strip lights."
+          ></a>
+          <a
+            class="tile"
+            href="art/paper-moon.webp"
+            data-key="paper-moon"
+            data-title="Paper moon"
+            data-place="Shenzhen"
+            data-month="January"
+            data-style="Harbour linocut"
+            aria-label="A long dinner table by a round lantern."
+          ></a>
+          <a
+            class="tile"
+            href="art/palm-shade.webp"
+            data-key="palm-shade"
+            data-title="Palm shade"
+            data-place="Hong Kong"
+            data-month="January"
+            data-style="Harbour linocut"
+            aria-label="Three friends below the palms."
+          ></a>
+          <a
+            class="tile"
+            href="art/high-table.webp"
+            data-key="high-table"
+            data-title="High table"
+            data-place="Hong Kong"
+            data-month="January"
+            data-style="Harbour linocut"
+            aria-label="Breakfast for three high above the harbour."
+          ></a>
+          <a
+            class="tile"
+            href="art/under-the-parasol.webp"
+            data-key="under-the-parasol"
+            data-title="Under the parasol"
+            data-place="Hong Kong"
+            data-month="January"
+            data-style="Colour woodblock"
+            aria-label="Three friends near a garden lantern."
+          ></a>
+          <a
+            class="tile"
+            href="art/fold-by-fold.webp"
+            data-key="fold-by-fold"
+            data-title="Fold by fold"
+            data-place="Shenzhen"
+            data-month="February"
+            data-style="Colour woodblock"
+            aria-label="Dumplings laid out in flour."
+          ></a>
+          <a
+            class="tile"
+            href="art/courtyard.webp"
+            data-key="courtyard"
+            data-title="Looking down"
+            data-place="Shenzhen"
+            data-month="February"
+            data-style="Architectural screenprint"
+            aria-label="A view straight down between two weathered apartment buildings into a leafy courtyard."
+          ></a>
+          <a
+            class="tile"
+            href="art/winter-drinks.webp"
+            data-key="winter-drinks"
+            data-title="Winter drinks"
+            data-place="Beijing"
+            data-month="February"
+            data-style="Colour woodblock"
+            aria-label="Three friends framed by a winter window."
+          ></a>
+          <a
+            class="tile"
+            href="art/in-bloom.webp"
+            data-key="in-bloom"
+            data-title="In bloom"
+            data-place="Beijing"
+            data-month="February"
+            data-style="Colour woodblock"
+            aria-label="A man with glasses amid giant flowers."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-crossing.webp"
+            data-key="the-crossing"
+            data-title="The crossing"
+            data-place="Beijing"
+            data-month="February"
+            data-style="Colour woodblock"
+            aria-label="Three friends at the foot of the CCTV tower."
+          ></a>
+          <a
+            class="tile"
+            href="art/loop.webp"
+            data-key="loop"
+            data-title="Arms wide"
+            data-place="Beijing"
+            data-month="February"
+            data-style="Chinese modernist poster art"
+            aria-label="Two friends spread their arms beneath the angular loop of the CCTV building."
+          ></a>
+          <a
+            class="tile"
+            href="art/yellow-awning.webp"
+            data-key="yellow-awning"
+            data-title="Yellow awning"
+            data-place="Beijing"
+            data-month="March"
+            data-style="Colour woodblock"
+            aria-label="Two friends outside a glowing storefront."
+          ></a>
+          <a
+            class="tile"
+            href="art/red-and-white.webp"
+            data-key="red-and-white"
+            data-title="Red and white"
+            data-place="Beijing"
+            data-month="March"
+            data-style="Colour woodblock"
+            aria-label="A pair in formal robes below a palace roof."
+          ></a>
+          <a
+            class="tile"
+            href="art/palace.webp"
+            data-key="palace"
+            data-title="At the palace gate"
+            data-place="Beijing"
+            data-month="March"
+            data-style="Gongbi painting on silk"
+            aria-label="A black cloak and a jeweled headdress against a red door studded with gold."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-fan.webp"
+            data-key="the-fan"
+            data-title="The fan"
+            data-place="Beijing"
+            data-month="March"
+            data-style="Colour woodblock"
+            aria-label="A figure with an open fan in the gateway."
+          ></a>
+          <a
+            class="tile"
+            href="art/snow-day.webp"
+            data-key="snow-day"
+            data-title="Snow day"
+            data-place="Beijing"
+            data-month="March"
+            data-style="Colour woodblock"
+            aria-label="Two white scarves beneath a temple roof."
+          ></a>
+          <a
+            class="tile"
+            href="art/gold-ceiling.webp"
+            data-key="gold-ceiling"
+            data-title="Gold ceiling"
+            data-place="Beijing"
+            data-month="March"
+            data-style="Architectural woodcut"
+            aria-label="Five friends beneath a coffered ceiling."
+          ></a>
+          <a
+            class="tile"
+            href="art/white-scarf.webp"
+            data-key="white-scarf"
+            data-title="White scarf"
+            data-place="Beijing"
+            data-month="March"
+            data-style="Architectural woodcut"
+            aria-label="A lone figure in front of the temple."
+          ></a>
+          <a
+            class="tile"
+            href="art/dinner-for-five.webp"
+            data-key="dinner-for-five"
+            data-title="Dinner for five"
+            data-place="Shenzhen"
+            data-month="March"
+            data-style="Architectural woodcut"
+            aria-label="Five friends around a table at night."
+          ></a>
+          <a
+            class="tile"
+            href="art/crosswalk.webp"
+            data-key="crosswalk"
+            data-title="Crosswalk"
+            data-place="San Francisco"
+            data-month="April"
+            data-style="Hard-edge painting"
+            aria-label="Three friends under a clear sky."
+          ></a>
+          <a
+            class="tile"
+            href="art/kitchen-light.webp"
+            data-key="kitchen-light"
+            data-title="Kitchen light"
+            data-place="San Francisco"
+            data-month="April"
+            data-style="Hard-edge painting"
+            aria-label="Friends cooking in a high-rise kitchen."
+          ></a>
+          <a
+            class="tile"
+            href="art/three-gestures.webp"
+            data-key="three-gestures"
+            data-estimated="true"
+            data-title="Three gestures"
+            data-place="California"
+            data-month="April"
+            data-style="Hard-edge painting"
+            aria-label="Three friends at an orange wall."
+          ></a>
+          <a
+            class="tile"
+            href="art/garden-work.webp"
+            data-key="garden-work"
+            data-title="Garden work"
+            data-place="Palo Alto"
+            data-month="April"
+            data-style="Hard-edge painting"
+            aria-label="Four friends in a sunlit vegetable patch."
+          ></a>
+          <a
+            class="tile"
+            href="art/window-seat.webp"
+            data-key="window-seat"
+            data-title="Window seat"
+            data-place="San Francisco"
+            data-month="April"
+            data-style="Hard-edge painting"
+            aria-label="Two friends with drinks above the bay."
+          ></a>
+          <a
+            class="tile"
+            href="art/westward.webp"
+            data-key="westward"
+            data-title="Westward"
+            data-place="San Francisco"
+            data-month="April"
+            data-style="Hard-edge painting"
+            aria-label="The sun at the end of a city street."
+          ></a>
+          <a
+            class="tile"
+            href="art/thumbs-up.webp"
+            data-key="thumbs-up"
+            data-estimated="true"
+            data-title="Thumbs up"
+            data-place="California"
+            data-month="April"
+            data-style="Bay Area oils"
+            aria-label="Three friends at a diner."
+          ></a>
+          <a
+            class="tile"
+            href="art/stanford.webp"
+            data-key="stanford"
+            data-title="Between the arches"
+            data-place="Stanford"
+            data-month="April"
+            data-style="California regionalist gouache"
+            aria-label="Three friends in the sun next to a sandstone arcade."
+          ></a>
+          <a
+            class="tile"
+            href="art/over-the-hill.webp"
+            data-key="over-the-hill"
+            data-title="Over the hill"
+            data-place="South San Francisco"
+            data-month="April"
+            data-style="Bay Area oils"
+            aria-label="Three friends overlooking rolling hills."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-red-room.webp"
+            data-key="the-red-room"
+            data-title="The red room"
+            data-place="San Francisco"
+            data-month="April"
+            data-style="Bay Area oils"
+            aria-label="Two diners in red lamplight."
+          ></a>
+          <a
+            class="tile"
+            href="art/landscape-reclining.webp"
+            data-key="landscape-reclining"
+            data-title="Landscape, reclining"
+            data-place="Stanford"
+            data-month="May"
+            data-style="Bay Area oils"
+            aria-label="A visitor stretched out beneath a landscape."
+          ></a>
+          <a
+            class="tile"
+            href="art/office-hours.webp"
+            data-key="office-hours"
+            data-title="Office hours"
+            data-place="Stanford"
+            data-month="May"
+            data-style="Bay Area oils"
+            aria-label="Five friends in a sunlit room."
+          ></a>
+          <a
+            class="tile"
+            href="art/diner.webp"
+            data-key="diner"
+            data-title="Lunch break"
+            data-place="Pittsburgh"
+            data-month="May"
+            data-style="Warhol’s Pop Art"
+            aria-label="Two friends with a sandwich and a thumbs-up at an orange diner counter."
+          ></a>
+          <a
+            class="tile"
+            href="art/garden-tent.webp"
+            data-key="garden-tent"
+            data-title="Garden tent"
+            data-place="Pittsburgh"
+            data-month="May"
+            data-style="Bay Area oils"
+            aria-label="Two friends raising a glass under canvas."
+          ></a>
+          <a
+            class="tile"
+            href="art/dusk-garden.webp"
+            data-key="dusk-garden"
+            data-title="Dusk garden"
+            data-place="Pittsburgh"
+            data-month="May"
+            data-style="Bay Area oils"
+            aria-label="A stone pavilion across a green lawn."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-charles.webp"
+            data-key="the-charles"
+            data-title="The Charles"
+            data-place="Cambridge, MA"
+            data-month="May"
+            data-style="Bay Area oils"
+            aria-label="Red sky over a river railing."
+          ></a>
+          <a
+            class="tile"
+            href="art/neon.webp"
+            data-key="neon"
+            data-title="Blacklight"
+            data-place="Cambridge, MA"
+            data-month="May"
+            data-style="Boston street art"
+            aria-label="Two friends crouch in front of a wall of neon shapes."
+          ></a>
+          <a
+            class="tile"
+            href="art/on-the-bank.webp"
+            data-key="on-the-bank"
+            data-title="On the bank"
+            data-place="Boston"
+            data-month="May"
+            data-style="Pop screenprint"
+            aria-label="A group of friends by the river at sundown."
+          ></a>
+          <a
+            class="tile"
+            href="art/in-the-park.webp"
+            data-key="in-the-park"
+            data-title="In the park"
+            data-place="New York City"
+            data-month="May"
+            data-style="Pop screenprint"
+            aria-label="Two friends with bagels on a park bench."
+          ></a>
+          <a
+            class="tile"
+            href="art/central-park.webp"
+            data-key="central-park"
+            data-title="Central Park"
+            data-place="New York City"
+            data-month="May"
+            data-style="Pop screenprint"
+            aria-label="A strip of green between high-rises."
+          ></a>
+          <a
+            class="tile"
+            href="art/times-square.webp"
+            data-key="times-square"
+            data-title="Times Square"
+            data-place="New York City"
+            data-month="May"
+            data-style="Pop screenprint"
+            aria-label="Sunlight between the billboards."
+          ></a>
+          <a
+            class="tile"
+            href="art/east-river.webp"
+            data-key="east-river"
+            data-title="East River"
+            data-place="New York City"
+            data-month="June"
+            data-style="Pop screenprint"
+            aria-label="Two friends beside the suspension bridge."
+          ></a>
+          <a
+            class="tile"
+            href="art/corner-booth.webp"
+            data-key="corner-booth"
+            data-title="Corner booth"
+            data-place="Cambridge, MA"
+            data-month="June"
+            data-style="Pop screenprint"
+            aria-label="Four friends in a wood-panelled booth."
+          ></a>
+          <a
+            class="tile"
+            href="art/rooftop.webp"
+            data-key="rooftop"
+            data-title="Up on the roof"
+            data-place="Cambridge, MA"
+            data-month="June"
+            data-style="New England oil painting"
+            aria-label="Four friends at a rooftop table under a peach sunset."
+          ></a>
+          <a
+            class="tile"
+            href="art/rainbow.webp"
+            data-key="rainbow"
+            data-title="Rainbow"
+            data-place="Cambridge, MA"
+            data-month="June"
+            data-style="Pop screenprint"
+            aria-label="A rooftop portrait beneath a rainbow."
+          ></a>
+          <a
+            class="tile"
+            href="art/blue-hour.webp"
+            data-key="blue-hour"
+            data-title="Blue hour"
+            data-place="London"
+            data-month="July"
+            data-style="Vorticist print"
+            aria-label="Two men and a green scooter by the river."
+          ></a>
+          <a
+            class="tile"
+            href="art/claret.webp"
+            data-key="claret"
+            data-title="Claret"
+            data-place="London"
+            data-month="July"
+            data-style="Vorticist print"
+            aria-label="Two men in ties raise a glass."
+          ></a>
+          <a
+            class="tile"
+            href="art/match-day.webp"
+            data-key="match-day"
+            data-title="Match day"
+            data-place="London"
+            data-month="July"
+            data-style="Vorticist print"
+            aria-label="Two friends cheering in a crowded pub."
+          ></a>
+          <a
+            class="tile"
+            href="art/round-table.webp"
+            data-key="round-table"
+            data-title="Round table"
+            data-place="London"
+            data-month="July"
+            data-style="Vorticist print"
+            aria-label="Four in a red dining room."
+          ></a>
+          <a
+            class="tile"
+            href="art/leaf-light.webp"
+            data-key="leaf-light"
+            data-estimated="true"
+            data-title="Leaf light"
+            data-place="London"
+            data-month="July"
+            data-style="Vorticist print"
+            aria-label="Two friends laughing under the trees."
+          ></a>
+          <a
+            class="tile"
+            href="art/white-shirts.webp"
+            data-key="white-shirts"
+            data-title="White shirts"
+            data-place="London"
+            data-month="July"
+            data-style="Vorticist print"
+            aria-label="Four friends at twilight."
+          ></a>
+          <a
+            class="tile"
+            href="art/bouquets.webp"
+            data-key="bouquets"
+            data-title="Two bouquets"
+            data-place="London"
+            data-month="July"
+            data-style="English fantasy illustration"
+            aria-label="Three friends with two bunches of flowers under a canopy of leaves."
+          ></a>
+          <a
+            class="tile"
+            href="art/downstream.webp"
+            data-key="downstream"
+            data-title="Downstream"
+            data-place="London"
+            data-month="July"
+            data-style="Vorticist print"
+            aria-label="Two friends on a boat by Tower Bridge."
+          ></a>
+          <a
+            class="tile"
+            href="art/open-arms.webp"
+            data-key="open-arms"
+            data-title="Open arms"
+            data-place="London"
+            data-month="July"
+            data-style="Vorticist print"
+            aria-label="Four in the park carrying hearts."
+          ></a>
+          <a
+            class="tile"
+            href="art/oxford.webp"
+            data-key="oxford"
+            data-title="After hours"
+            data-place="Oxford"
+            data-month="July"
+            data-style="British fantasy illustration"
+            aria-label="Two figures face the glowing Radcliffe Camera as a white owl flies overhead."
+          ></a>
+          <a
+            class="tile"
+            href="art/portico.webp"
+            data-key="portico"
+            data-title="Portico"
+            data-place="London"
+            data-month="August"
+            data-style="Analytic Cubism"
+            aria-label="Three friends at the foot of museum columns."
+          ></a>
+          <a
+            class="tile"
+            href="art/outside-table.webp"
+            data-key="outside-table"
+            data-title="Outside table"
+            data-place="London"
+            data-month="August"
+            data-style="Analytic Cubism"
+            aria-label="Three people eating on a garden terrace."
+          ></a>
+          <a
+            class="tile"
+            href="art/chalk-line.webp"
+            data-key="chalk-line"
+            data-title="Chalk line"
+            data-place="Sussex"
+            data-month="August"
+            data-style="Analytic Cubism"
+            aria-label="A pale curving shoreline from above."
+          ></a>
+          <a
+            class="tile"
+            href="art/into-the-sun.webp"
+            data-key="into-the-sun"
+            data-title="Into the sun"
+            data-place="Mallorca"
+            data-month="August"
+            data-style="Analytic Cubism"
+            aria-label="Three friends in the shade of a pine."
+          ></a>
+          <a
+            class="tile"
+            href="art/mallorca.webp"
+            data-key="mallorca"
+            data-title="On the rocks"
+            data-place="Mallorca"
+            data-month="August"
+            data-style="Spanish Cubism"
+            aria-label="Three friends sit with drinks on the rocks by the sea at sunset."
+          ></a>
+          <a
+            class="tile"
+            href="art/totality.webp"
+            data-key="totality"
+            data-title="Totality"
+            data-place="Mallorca"
+            data-month="August"
+            data-style="Analytic Cubism"
+            aria-label="A solar eclipse over a sailboat."
+          ></a>
+          <a
+            class="tile"
+            href="art/stone-doorway.webp"
+            data-key="stone-doorway"
+            data-title="Stone doorway"
+            data-place="Mallorca"
+            data-month="August"
+            data-style="Analytic Cubism"
+            aria-label="One person with arms wide at a tall doorway."
+          ></a>
+          <a
+            class="tile"
+            href="art/tapas.webp"
+            data-key="tapas"
+            data-title="Tapas"
+            data-place="Mallorca"
+            data-month="August"
+            data-style="Analytic Cubism"
+            aria-label="Two friends toasting over small plates."
+          ></a>
+          <a
+            class="tile"
+            href="art/mallorca-cathedral.webp"
+            data-key="mallorca-cathedral"
+            data-title="Cathedral in the sun"
+            data-place="Mallorca"
+            data-month="August"
+            data-style="Picasso’s Mediterranean Cubism"
+            aria-label="Hyunwoo in a white shirt in front of the cathedral in Mallorca, reflected in blue water."
+          ></a>
+          <a
+            class="tile"
+            href="art/by-the-cathedral.webp"
+            data-key="by-the-cathedral"
+            data-title="By the cathedral"
+            data-place="Mallorca"
+            data-month="August"
+            data-style="Analytic Cubism"
+            aria-label="Two friends across the water from the cathedral."
+          ></a>
+          <a
+            class="tile"
+            href="art/westminster.webp"
+            data-key="westminster"
+            data-title="Westminster"
+            data-place="London"
+            data-month="August"
+            data-style="Analytic Cubism"
+            aria-label="Golden towers against a blue sky."
+          ></a>
+          <a
+            class="tile"
+            href="art/greenwich.webp"
+            data-key="greenwich"
+            data-title="Greenwich"
+            data-place="London"
+            data-month="August"
+            data-style="Colour linocut"
+            aria-label="A group of five by the old brick buildings."
+          ></a>
+          <a
+            class="tile"
+            href="art/over-the-rail.webp"
+            data-key="over-the-rail"
+            data-title="Over the rail"
+            data-place="London"
+            data-month="August"
+            data-style="Colour linocut"
+            aria-label="Three friends leaning over a city balcony."
+          ></a>
+          <a
+            class="tile"
+            href="art/on-the-stairs.webp"
+            data-key="on-the-stairs"
+            data-title="On the stairs"
+            data-place="London"
+            data-month="August"
+            data-style="Colour linocut"
+            aria-label="A group in evening wear on the red staircase."
+          ></a>
+          <a
+            class="tile"
+            href="art/leather-chairs.webp"
+            data-key="leather-chairs"
+            data-estimated="true"
+            data-title="Leather chairs"
+            data-place="London"
+            data-month="August"
+            data-style="Colour linocut"
+            aria-label="Two friends seated in red armchairs."
+          ></a>
+          <a
+            class="tile"
+            href="art/night-swimmer.webp"
+            data-key="night-swimmer"
+            data-title="Night swimmer"
+            data-place="London"
+            data-month="August"
+            data-style="Colour linocut"
+            aria-label="A lone white swan in dark water."
+          ></a>
+          <a
+            class="tile"
+            href="art/chandeliers.webp"
+            data-key="chandeliers"
+            data-estimated="true"
+            data-title="Chandeliers"
+            data-place="London"
+            data-month="August"
+            data-style="Colour linocut"
+            aria-label="Three friends beneath crystal chandeliers."
+          ></a>
+          <a
+            class="tile"
+            href="art/iron-bridge.webp"
+            data-key="iron-bridge"
+            data-title="Iron bridge"
+            data-place="London"
+            data-month="August"
+            data-style="Colour linocut"
+            aria-label="Two men in suits by an iron railing."
+          ></a>
+          <a
+            class="tile"
+            href="art/rosso.webp"
+            data-key="rosso"
+            data-title="Rosso"
+            data-place="London"
+            data-month="August"
+            data-style="Colour linocut"
+            aria-label="A red sports car on a circular mosaic."
+          ></a>
+          <a
+            class="tile"
+            href="art/other-side-of-the-lens.webp"
+            data-key="other-side-of-the-lens"
+            data-title="Other side of the lens"
+            data-place="London"
+            data-month="August"
+            data-style="Colour linocut"
+            aria-label="A photographer bending down to frame a friend."
+          ></a>
+          <a
+            class="tile"
+            href="art/long-table.webp"
+            data-key="long-table"
+            data-title="Long table"
+            data-place="London"
+            data-month="August"
+            data-style="Cubist interiors"
+            aria-label="An empty red table in a dark library."
+          ></a>
+          <a
+            class="tile"
+            href="art/mirror-portrait.webp"
+            data-key="mirror-portrait"
+            data-title="Mirror portrait"
+            data-place="London"
+            data-month="August"
+            data-style="Cubist interiors"
+            aria-label="A pair in evening clothes reflected in a mirror."
+          ></a>
+          <a
+            class="tile"
+            href="art/terrace.webp"
+            data-key="terrace"
+            data-title="A toast at dusk"
+            data-place="London"
+            data-month="August"
+            data-style="English storybook watercolor"
+            aria-label="Five friends dressed for the evening raise their glasses on a terrace."
+          ></a>
+          <a
+            class="tile"
+            href="art/canal-walk.webp"
+            data-key="canal-walk"
+            data-title="Canal walk"
+            data-place="London"
+            data-month="August"
+            data-style="Cubist interiors"
+            aria-label="Four on a leafy canal at sundown."
+          ></a>
+          <a
+            class="tile"
+            href="art/home-cooking.webp"
+            data-key="home-cooking"
+            data-title="Home cooking"
+            data-place="London"
+            data-month="August"
+            data-style="Cubist interiors"
+            aria-label="Friends sharing dinner in a kitchen."
+          ></a>
+          <a
+            class="tile"
+            href="art/reading-room.webp"
+            data-key="reading-room"
+            data-title="Reading room"
+            data-place="London"
+            data-month="September"
+            data-style="Cubist interiors"
+            aria-label="A reader beneath a tall portrait."
+          ></a>
+          <a
+            class="tile"
+            href="art/stairwell.webp"
+            data-key="stairwell"
+            data-title="Stairwell"
+            data-place="London"
+            data-month="September"
+            data-style="Cubist interiors"
+            aria-label="A figure before a blue and gold staircase."
+          ></a>
+          <a
+            class="tile"
+            href="art/swans.webp"
+            data-key="swans"
+            data-title="In tandem"
+            data-place="London"
+            data-month="September"
+            data-style="William Morris and the Arts and Crafts movement"
+            aria-label="A white swan and a black swan cross the rippled water of Hyde Park."
+          ></a>
+          <a
+            class="tile"
+            href="art/dinner-jackets.webp"
+            data-key="dinner-jackets"
+            data-title="Dinner jackets"
+            data-place="London"
+            data-month="September"
+            data-style="Cubist interiors"
+            aria-label="Three friends in dinner jackets."
+          ></a>
+          <a
+            class="tile"
+            href="art/a-quiet-pint.webp"
+            data-key="a-quiet-pint"
+            data-title="A quiet pint"
+            data-place="London"
+            data-month="September"
+            data-style="Cubist interiors"
+            aria-label="Two people toasting at lunch."
+          ></a>
+          <a
+            class="tile"
+            href="art/street-corner.webp"
+            data-key="street-corner"
+            data-title="Street corner"
+            data-place="London"
+            data-month="September"
+            data-style="Cubist interiors"
+            aria-label="Two friends in the light of a street lamp."
+          ></a>
+          <a
+            class="tile"
+            href="art/after-dark.webp"
+            data-key="after-dark"
+            data-title="After dark"
+            data-place="New York City"
+            data-month="September"
+            data-style="Pop mural"
+            aria-label="Bright city lights reflected in the river."
+          ></a>
+          <a
+            class="tile"
+            href="art/new-york.webp"
+            data-key="new-york"
+            data-title="Ferry lights"
+            data-place="New York City"
+            data-month="September"
+            data-style="New York comic-book halftones"
+            aria-label="Three friends in front of the Manhattan skyline and two blue beams of light."
+          ></a>
+          <a
+            class="tile"
+            href="art/three-on-the-roof.webp"
+            data-key="three-on-the-roof"
+            data-estimated="true"
+            data-title="Three on the roof"
+            data-place="New York area"
+            data-month="September"
+            data-style="Pop mural"
+            aria-label="Three friends celebrating on a rooftop."
+          ></a>
+          <a
+            class="tile"
+            href="art/red-stew.webp"
+            data-key="red-stew"
+            data-title="Red stew"
+            data-place="New York City"
+            data-month="September"
+            data-style="Pop mural"
+            aria-label="Three diners and bowls of red stew."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-keep.webp"
+            data-key="the-keep"
+            data-title="The keep"
+            data-place="Princeton"
+            data-month="September"
+            data-style="Pop mural"
+            aria-label="Two friends against a stone tower."
+          ></a>
+          <a
+            class="tile"
+            href="art/glass-roof.webp"
+            data-key="glass-roof"
+            data-title="Glass roof"
+            data-place="New York City"
+            data-month="September"
+            data-style="Pop mural"
+            aria-label="Two figures beneath the ironwork of an atrium."
+          ></a>
+          <a
+            class="tile"
+            href="art/in-the-stacks.webp"
+            data-key="in-the-stacks"
+            data-title="In the stacks"
+            data-place="New York City"
+            data-month="September"
+            data-style="Pop mural"
+            aria-label="Two friends in a tall wooden gallery."
+          ></a>
+          <a
+            class="tile"
+            href="art/ballpark.webp"
+            data-key="ballpark"
+            data-title="Under the floodlights"
+            data-place="Philadelphia"
+            data-month="September"
+            data-style="Philadelphia mural painting"
+            aria-label="Two friends cheering in the stands during a night game."
+          ></a>
+          <a
+            class="tile"
+            href="art/stoplight.webp"
+            data-key="stoplight"
+            data-title="Stoplight"
+            data-place="Philadelphia"
+            data-month="September"
+            data-style="Pop mural"
+            aria-label="Three friends on a street at night."
+          ></a>
+          <a
+            class="tile"
+            href="art/pink-roofs.webp"
+            data-key="pink-roofs"
+            data-title="Pink roofs"
+            data-place="New York City"
+            data-month="September"
+            data-style="Precisionist woodcut"
+            aria-label="The city turned pink in evening light."
+          ></a>
+          <a
+            class="tile"
+            href="art/late-supper.webp"
+            data-key="late-supper"
+            data-estimated="true"
+            data-title="Late supper"
+            data-place="New Haven"
+            data-month="September"
+            data-style="Precisionist woodcut"
+            aria-label="Four at a small table with soup."
+          ></a>
+          <a
+            class="tile"
+            href="art/above-the-range.webp"
+            data-key="above-the-range"
+            data-estimated="true"
+            data-title="Above the range"
+            data-place="In flight"
+            data-month="October"
+            data-style="Precisionist woodcut"
+            aria-label="A wing over snowy mountains."
+          ></a>
+          <a
+            class="tile"
+            href="art/extra-large.webp"
+            data-key="extra-large"
+            data-title="Extra large"
+            data-place="San Francisco"
+            data-month="October"
+            data-style="Precisionist woodcut"
+            aria-label="Three friends sharing a pizza outdoors."
+          ></a>
+          <a
+            class="tile"
+            href="art/four-in-a-row.webp"
+            data-key="four-in-a-row"
+            data-estimated="true"
+            data-title="Four in a row"
+            data-place="San Francisco"
+            data-month="October"
+            data-style="Precisionist woodcut"
+            aria-label="A group portrait with an animal costume."
+          ></a>
+          <a
+            class="tile"
+            href="art/beach-quartet.webp"
+            data-key="beach-quartet"
+            data-title="Beach quartet"
+            data-place="San Francisco"
+            data-month="October"
+            data-style="Precisionist woodcut"
+            aria-label="Four friends on the sand at sunset."
+          ></a>
+          <a
+            class="tile"
+            href="art/courtyard-lunch.webp"
+            data-key="courtyard-lunch"
+            data-title="Courtyard lunch"
+            data-place="Palo Alto"
+            data-month="October"
+            data-style="Precisionist woodcut"
+            aria-label="Three friends at a garden table."
+          ></a>
+          <a
+            class="tile"
+            href="art/forest-walk.webp"
+            data-key="forest-walk"
+            data-estimated="true"
+            data-title="Forest walk"
+            data-place="Woodside"
+            data-month="October"
+            data-style="Precisionist woodcut"
+            aria-label="Two hikers, one in an animal suit."
+          ></a>
+          <a
+            class="tile"
+            href="art/redwoods.webp"
+            data-key="redwoods"
+            data-title="Under the redwoods"
+            data-place="Woodside"
+            data-month="October"
+            data-style="California color woodcut"
+            aria-label="Sun slants through a redwood grove onto a winding path."
+          ></a>
+          <a
+            class="tile"
+            href="art/high-water.webp"
+            data-key="high-water"
+            data-estimated="true"
+            data-title="High water"
+            data-place="California"
+            data-month="October"
+            data-style="Precisionist woodcut"
+            aria-label="A person in a brown costume in the surf."
+          ></a>
+          <a
+            class="tile"
+            href="art/pacific-sunset.webp"
+            data-key="pacific-sunset"
+            data-title="Pacific sunset"
+            data-place="California"
+            data-month="October"
+            data-style="Psychedelic screenprint"
+            aria-label="Five friends gathered by the breakers."
+          ></a>
+          <a
+            class="tile"
+            href="art/formation.webp"
+            data-key="formation"
+            data-title="Formation"
+            data-place="San Francisco"
+            data-month="October"
+            data-style="Psychedelic screenprint"
+            aria-label="Aircraft trailing white lines across a blue sky."
+          ></a>
+          <a
+            class="tile"
+            href="art/palace-of-fine-arts.webp"
+            data-key="palace-of-fine-arts"
+            data-title="Palace of Fine Arts"
+            data-place="San Francisco"
+            data-month="October"
+            data-style="Psychedelic screenprint"
+            aria-label="Three figures beneath a monumental arch."
+          ></a>
+          <a
+            class="tile"
+            href="art/sunset.webp"
+            data-key="sunset"
+            data-title="Right on time"
+            data-place="San Francisco"
+            data-month="October"
+            data-style="West Coast woodblock print"
+            aria-label="The sun sets directly behind a passing ship."
+          ></a>
+          <a
+            class="tile"
+            href="art/in-the-crowd.webp"
+            data-key="in-the-crowd"
+            data-title="In the crowd"
+            data-place="San Francisco"
+            data-month="October"
+            data-style="Psychedelic screenprint"
+            aria-label="Two friends in blue club lights."
+          ></a>
+          <a
+            class="tile"
+            href="art/five-together.webp"
+            data-key="five-together"
+            data-estimated="true"
+            data-title="Five together"
+            data-place="Palo Alto"
+            data-month="October"
+            data-style="Psychedelic screenprint"
+            aria-label="Friends beneath a pink print."
+          ></a>
+          <a
+            class="tile"
+            href="art/headsets.webp"
+            data-key="headsets"
+            data-title="Headsets"
+            data-place="San Francisco"
+            data-month="October"
+            data-style="Psychedelic screenprint"
+            aria-label="Two people in reflective headsets."
+          ></a>
+          <a
+            class="tile"
+            href="art/cat.webp"
+            data-key="cat"
+            data-title="A closer look"
+            data-place="Hillsborough"
+            data-month="October"
+            data-style="Bay Area screenprint"
+            aria-label="A black and white cat leans into the camera beside Hyunwoo."
+          ></a>
+          <a
+            class="tile"
+            href="art/costume-party.webp"
+            data-key="costume-party"
+            data-title="Costume party"
+            data-place="Bay Area"
+            data-month="October"
+            data-style="Psychedelic screenprint"
+            aria-label="Three friends in costume."
+          ></a>
+          <a
+            class="tile"
+            href="art/party-trays.webp"
+            data-key="party-trays"
+            data-title="Party trays"
+            data-place="Hillsborough"
+            data-month="October"
+            data-style="Psychedelic screenprint"
+            aria-label="Three people laying out party food."
+          ></a>
+          <a
+            class="tile"
+            href="art/on-the-ridge.webp"
+            data-key="on-the-ridge"
+            data-title="On the ridge"
+            data-place="San Francisco"
+            data-month="November"
+            data-style="Psychedelic screenprint"
+            aria-label="Two friends high above the city."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-urn.webp"
+            data-key="the-urn"
+            data-title="The urn"
+            data-place="San Francisco"
+            data-month="November"
+            data-style="Cut paper"
+            aria-label="Two figures by a monumental stone urn."
+          ></a>
+          <a
+            class="tile"
+            href="art/ocean-beach.webp"
+            data-key="ocean-beach"
+            data-title="Shoes off"
+            data-place="San Francisco"
+            data-month="November"
+            data-style="California plein air painting"
+            aria-label="Two friends at Ocean Beach, one holding his shoes up above the surf."
+          ></a>
+          <a
+            class="tile"
+            href="art/takeaway.webp"
+            data-key="takeaway"
+            data-title="Takeaway"
+            data-place="San Francisco"
+            data-month="November"
+            data-style="Cut paper"
+            aria-label="Four friends and a takeaway box."
+          ></a>
+          <a
+            class="tile"
+            href="art/spotlight.webp"
+            data-key="spotlight"
+            data-title="Spotlight"
+            data-place="San Francisco"
+            data-month="November"
+            data-style="Cut paper"
+            aria-label="Four under a shaft of light."
+          ></a>
+          <a
+            class="tile"
+            href="art/wake.webp"
+            data-key="wake"
+            data-title="Wake"
+            data-place="San Francisco"
+            data-month="November"
+            data-style="Cut paper"
+            aria-label="A ferry leaving the city behind."
+          ></a>
+          <a
+            class="tile"
+            href="art/above-the-grid.webp"
+            data-key="above-the-grid"
+            data-title="Above the grid"
+            data-place="San Francisco"
+            data-month="November"
+            data-style="Cut paper"
+            aria-label="Two friends on a summit above the city."
+          ></a>
+          <a
+            class="tile"
+            href="art/dockside.webp"
+            data-key="dockside"
+            data-title="Dockside"
+            data-place="Alameda"
+            data-month="November"
+            data-style="Cut paper"
+            aria-label="A pelican at the water’s edge."
+          ></a>
+          <a
+            class="tile"
+            href="art/night-game.webp"
+            data-key="night-game"
+            data-title="Night game"
+            data-place="Berkeley"
+            data-month="November"
+            data-style="Cut paper"
+            aria-label="A spectator with a drink above the football field."
+          ></a>
+          <a
+            class="tile"
+            href="art/twin-peaks.webp"
+            data-key="twin-peaks"
+            data-title="Bear on the hill"
+            data-place="San Francisco"
+            data-month="November"
+            data-style="Coit Tower murals"
+            aria-label="Two friends pose above the city, one in a brown animal suit with round ears."
+          ></a>
+          <a
+            class="tile"
+            href="art/firelight.webp"
+            data-key="firelight"
+            data-title="Firelight"
+            data-place="San Francisco"
+            data-month="November"
+            data-style="Cut paper"
+            aria-label="Friends around a fire bowl at night."
+          ></a>
+          <a
+            class="tile"
+            href="art/first-toast.webp"
+            data-key="first-toast"
+            data-title="First toast"
+            data-place="Stanford"
+            data-month="December"
+            data-style="Cut paper"
+            aria-label="Two friends and a red Santa hat."
+          ></a>
+          <a
+            class="tile"
+            href="art/red-cafe.webp"
+            data-key="red-cafe"
+            data-title="Red café"
+            data-place="Amsterdam"
+            data-month="December"
+            data-style="Geometric oils"
+            aria-label="Two friends dining beside a red window."
+          ></a>
+          <a
+            class="tile"
+            href="art/winter-bridge.webp"
+            data-key="winter-bridge"
+            data-title="Winter bridge"
+            data-place="Amsterdam"
+            data-month="December"
+            data-style="Geometric oils"
+            aria-label="Two friends in winter clothes by a canal."
+          ></a>
+          <a
+            class="tile"
+            href="art/balancing-act.webp"
+            data-key="balancing-act"
+            data-title="Balancing act"
+            data-place="Amsterdam"
+            data-month="December"
+            data-style="Geometric oils"
+            aria-label="A figure next to an upside-down sculpture."
+          ></a>
+          <a
+            class="tile"
+            href="art/canal-boat.webp"
+            data-key="canal-boat"
+            data-title="Room for three"
+            data-place="Amsterdam"
+            data-month="December"
+            data-style="Rembrandt’s light and shadow"
+            aria-label="Three friends, one in a Santa hat, sit by a canal boat window with a map."
+          ></a>
+          <a
+            class="tile"
+            href="art/three-thumbs.webp"
+            data-key="three-thumbs"
+            data-title="Three thumbs"
+            data-place="Zaandam"
+            data-month="December"
+            data-style="Geometric oils"
+            aria-label="Three friends by the windmills."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-sails.webp"
+            data-key="the-sails"
+            data-title="The sails"
+            data-place="Zaandam"
+            data-month="December"
+            data-style="Geometric oils"
+            aria-label="A green windmill above a red roof."
+          ></a>
+          <a
+            class="tile"
+            href="art/north-sea.webp"
+            data-key="north-sea"
+            data-title="North Sea"
+            data-place="The Hague"
+            data-month="December"
+            data-style="Geometric oils"
+            aria-label="A portrait on a beach beneath pink clouds."
+          ></a>
+          <a
+            class="tile"
+            href="art/centraal.webp"
+            data-key="centraal"
+            data-title="Centraal"
+            data-place="Amsterdam"
+            data-month="December"
+            data-style="Geometric oils"
+            aria-label="Two friends in front of the lit station."
+          ></a>
+          <a
+            class="tile"
+            href="art/bridges.webp"
+            data-key="bridges"
+            data-title="Rings of light"
+            data-place="Amsterdam"
+            data-month="December"
+            data-style="Dutch Golden Age oils"
+            aria-label="Light from the arches of a brick bridge forms golden rings on a canal."
+          ></a>
+          <a
+            class="tile"
+            href="art/bistro.webp"
+            data-key="bistro"
+            data-title="Bistro"
+            data-place="Paris"
+            data-month="December"
+            data-style="Geometric oils"
+            aria-label="Four friends at a bistro."
+          ></a>
+          <a
+            class="tile"
+            href="art/the-nave.webp"
+            data-key="the-nave"
+            data-title="The nave"
+            data-place="Paris"
+            data-month="December"
+            data-style="Geometric oils"
+            aria-label="A Gothic vaulted ceiling and blue windows."
+          ></a>
+          <a
+            class="tile"
+            href="art/paris.webp"
+            data-key="paris"
+            data-title="Table for four"
+            data-place="Paris"
+            data-month="December"
+            data-style="Matisse’s Fauvist interiors"
+            aria-label="Four friends at dinner by a Christmas tree in a red dining room."
+          ></a>
+        </div>
+      </div>
+      <noscript><a href="art/atlas.webp">See all 144 prints</a></noscript>
+    </main>
+    <footer hidden>
+      <div class="tools">
+        <div id="geo" hidden>
+          <div class="range">
+            <button id="map">Map</button>
+            <input type="range" id="spread" aria-label="Spread photos from map positions to spherical tiles" min="0" max="100" value="100" />
+            <button id="full">Spread</button>
+          </div>
+          <select id="place" aria-label="Highlight and center a place">
+            <option value="">All places</option>
+          </select>
+        </div>
+        <button id="shuffle">
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+            <path d="M2 6h3c5 0 8 12 13 12h4m-4-4 4 4-4 4M2 18h3c2 0 3-2 5-4M14 10c2-2 3-4 5-4h3m-4-4 4 4-4 4" /></svg
+          >Shuffle
+        </button>
+        <button id="reset" aria-label="Reset view and order" title="Reset view and order">
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+            <path d="M5 10a8 8 0 1 1 0 5M4 4v6h6" />
+          </svg>
+        </button>
+      </div>
+      <div id="magnification" hidden>
+        <button id="minus" aria-label="Zoom out">
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+            <path d="M4 12h16" />
+          </svg>
+        </button>
+        <button id="plus" aria-label="Zoom in">
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+            <path d="M4 12h16M12 4v16" />
+          </svg>
+        </button>
+      </div>
+      <div class="legend"><span id="total">144 prints</span><span id="hint">Drag to explore</span></div>
+    </footer>
+    <dialog aria-labelledby="name" aria-describedby="details style">
+      <div class="viewer">
+        <button id="close" aria-label="Close print">
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+            <path d="M5 5l14 14M5 19 19 5" />
+          </svg>
+        </button>
+        <img id="picture" width="850" height="850" alt="" />
+        <div class="caption">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="name"></h2>
+            <p id="details"></p>
+            <p id="style"></p>
+          </div>
+          <div class="navigation">
+            <button id="prev" aria-label="Previous print">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M21 12H3m8 8-8-8 8-8" />
+              </svg>
+            </button>
+            <span id="count"></span>
+            <button id="next" aria-label="Next print">
+              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" fill="none" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 12h18m-8-8 8 8-8 8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
