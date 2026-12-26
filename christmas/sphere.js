@@ -84,7 +84,7 @@ function matchSites(cost) {
   return indices;
 }
 
-function globeLayout(names) {
+function sphereLayout(names) {
   const n = names.length,
     rad = Math.PI / 180;
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -161,25 +161,78 @@ function globeLayout(names) {
   return { positions, nearby, corners, dot, unit };
 }
 
-function makeGlobe(surface, cards, hint) {
-  const { gl, draw } = surface;
-  const names = cards.map((card) => card.dataset.place);
-  const layout = globeLayout(names);
-  const { dot, unit, corners, positions } = layout;
-  const picker = document.getElementById("place");
-  const counts = new Map();
-  for (const name of names) counts.set(name, (counts.get(name) || 0) + 1);
-  for (const name of [...counts.keys()].sort()) picker.add(new Option(name + " · " + counts.get(name), name));
+function makeSphere(surface, cards) {
+  const { draw } = surface;
+  const layout = sphereLayout(cards.map((card) => card.dataset.place));
+  const { dot, positions } = layout;
+  const original = cards.map((_, i) => i);
+  const sites = new Float32Array(positions.length * 4);
+  const radius = 0.279;
+  const project = surface.gl ? makeSphereShader(surface, layout, radius) : makeCanvasSphere(surface, layout, radius);
+  let yaw,
+    pitch,
+    ids = original;
 
+  function render(pixel) {
+    const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
+    const up = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), -Math.cos(yaw) * Math.sin(pitch)];
+    const front = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+    positions.forEach((p, i) => {
+      sites[4 * i] = dot(p, right);
+      sites[4 * i + 1] = dot(p, up);
+      sites[4 * i + 2] = dot(p, front);
+    });
+    project(pixel, sites, ids, right, up, front);
+  }
+  function pick([x, y]) {
+    const r2 = x * x + y * y;
+    if (r2 > 1) return;
+    const z = Math.sqrt(1 - r2);
+    let best = -Infinity,
+      id;
+    for (let i = 0; i < ids.length; i++) {
+      const k = 4 * i;
+      const cosine = x * sites[k] - y * sites[k + 1] + z * sites[k + 2];
+      if (cosine > best) {
+        best = cosine;
+        id = ids[i];
+      }
+    }
+    return id;
+  }
+  function spin(angle) {
+    yaw = (yaw + angle) % (2 * Math.PI);
+    draw();
+  }
+  function move(a, b) {
+    pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch + (b[1] - a[1]) * 1.4));
+    spin((a[0] - b[0]) * 1.4);
+  }
+  function paint(order) {
+    ids = order ? order.slice() : original;
+    draw();
+  }
+  function reset() {
+    yaw = -1.34;
+    pitch = 0.36;
+    draw();
+  }
+  reset();
+  const label = "Sphere of 144 prints. Drag or use the arrow keys to spin. Press Enter to open the center print.";
+  return { label, render, pick, move, spin, paint, reset };
+}
+
+function makeSphereShader(surface, layout, radius) {
+  const { gl } = surface;
+  const { positions, corners, dot } = layout;
   // The nearest site maximizes dot(p, site). The depth test assigns one
   // print per pixel. Each cap covers the furthest corner of its Voronoi cell.
-  const radius = 0.279;
   const prints = surface.program(
     `#version 300 es
     uniform vec4 sites[144];
     layout(location=1) in vec4 closeA;
     layout(location=2) in vec4 closeB;
-    layout(location=3) in vec2 framing;
+    layout(location=3) in vec3 framing;
     flat out vec2 offsetUV;
     flat out vec3 bisector[8];
     uniform float radius;
@@ -187,9 +240,9 @@ function makeGlobe(surface, cards, hint) {
     flat out int id;
     out vec2 xy;
     void main(){
-      id=gl_InstanceID;
-      site=sites[id];
-      offsetUV=framing;
+      id=int(framing.z);
+      site=sites[gl_InstanceID];
+      offsetUV=framing.xy;
       for(int i=0;i<8;i++){
         int neighbor=int(i<4?closeA[i]:closeB[i-4]);
         vec3 delta=site.xyz-sites[neighbor].xyz;
@@ -223,7 +276,7 @@ function makeGlobe(surface, cards, hint) {
       // Parallel transport the screen axes to the site. The print remains
       // upright when spinning through a pole, without a longitude seam.
       vec2 basis=p.xy-n.xy*((p.z+z)/max(.001,1.+n.z));
-      float size=abs(site.w);
+      float size=site.w;
       vec2 uv=.5+vec2(1.,-1.)*(basis-offsetUV)/size;
       float lod=clamp(log2(pixel*224./(size*max(.16,p.z))),0.,5.);
       float pad=max(.012,exp2(ceil(lod))*.5/256.);
@@ -237,7 +290,6 @@ function makeGlobe(surface, cards, hint) {
       for(int i=0;i<8;i++)boundary=min(boundary,dot(bisector[i],p));
       float stroke=1.-smoothstep(.0004,.0012+pixel*.73,boundary);
       rgb=mix(rgb,vec3(.045),stroke*.93);
-      if(site.w<0.)rgb=mix(rgb,vec3(dot(rgb,vec3(.3,.6,.1))),.82)*.36;
       float alpha=smoothstep(0.,pixel,1.-sqrt(r2));
       color=vec4(rgb*alpha,alpha);
     }`
@@ -253,43 +305,22 @@ function makeGlobe(surface, cards, hint) {
     gl.vertexAttribPointer(slot, 4, gl.FLOAT, false, 32, 16 * (slot - 1));
     gl.vertexAttribDivisor(slot, 1);
   }
-  const framing = new Float32Array(names.length * 2);
+  const framing = new Float32Array(positions.length * 3);
   const frameBuffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, frameBuffer);
   gl.enableVertexAttribArray(3);
-  gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 0, 0);
   gl.vertexAttribDivisor(3, 1);
   gl.bindVertexArray(null);
   const siteUniform = gl.getUniformLocation(prints, "sites[0]");
   const pixelUniform = gl.getUniformLocation(prints, "pixel");
   gl.useProgram(prints);
   gl.uniform1f(gl.getUniformLocation(prints, "radius"), radius);
-  const sites = new Float32Array(names.length * 4);
-  const pi = Math.PI;
-  const clamp = (x) => Math.min(1, Math.max(-1, x));
-  let yaw,
-    pitch,
-    focus = "";
-  function groupCenter() {
-    const sum = [0, 0, 0];
-    names.forEach((name, i) => {
-      if (name === focus) positions[i].forEach((x, j) => (sum[j] += x));
-    });
-    return unit(sum);
-  }
-  function aim(p) {
-    yaw = Math.atan2(p[0], p[2]);
-    pitch = Math.asin(clamp(p[1]));
-  }
-  function render(pixel) {
-    const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
-    const up = [-Math.sin(yaw) * Math.sin(pitch), Math.cos(pitch), -Math.cos(yaw) * Math.sin(pitch)];
-    const front = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
-    names.forEach((name, i) => {
-      const p = positions[i];
-      const x = dot(p, right),
-        y = dot(p, up),
-        z = dot(p, front);
+  return function project(pixel, sites, ids, right, up, front) {
+    positions.forEach((p, i) => {
+      const x = sites[4 * i],
+        y = sites[4 * i + 1],
+        z = sites[4 * i + 2];
       let width = 2.06 * radius,
         ox = 0,
         oy = 0;
@@ -311,9 +342,10 @@ function makeGlobe(surface, cards, hint) {
         ox = (rightEdge + left) / 2;
         oy = (high + low) / 2;
       }
-      framing[2 * i] = ox;
-      framing[2 * i + 1] = oy;
-      sites.set([x, y, z, width * (focus && name !== focus ? -1 : 1)], i * 4);
+      framing[3 * i] = ox;
+      framing[3 * i + 1] = oy;
+      framing[3 * i + 2] = ids[i];
+      sites[4 * i + 3] = width;
     });
     gl.bindBuffer(gl.ARRAY_BUFFER, frameBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, framing, gl.DYNAMIC_DRAW);
@@ -324,43 +356,90 @@ function makeGlobe(surface, cards, hint) {
     gl.uniform1f(pixelUniform, pixel);
     gl.uniform4fv(siteUniform, sites);
     gl.bindVertexArray(adjacency);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, names.length);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, positions.length);
     gl.bindVertexArray(null);
-  }
-  function pick([x, y]) {
-    if (x * x + y * y > 1) return;
-    const z = Math.sqrt(1 - x * x - y * y);
-    let best = radius,
-      id;
-    for (let i = 0; i < names.length; i++) {
-      const k = 4 * i;
-      const d = Math.hypot(x - sites[k], y + sites[k + 1], z - sites[k + 2]);
-      if (d < best) {
-        best = d;
-        id = i;
+  };
+}
+
+// Use the same spherical cells, camera and hit test when WebGL is unavailable.
+// Subdivide great-circle edges once, so their projection curves around the rim.
+function makeCanvasSphere({ canvas, atlas }, { positions, corners, unit, dot }, radius) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw Error("Canvas unavailable");
+  const rings = positions.map((p, i) => {
+    const east = unit([p[2], 0, -p[0]]);
+    const north = [p[1] * east[2], p[2] * east[0] - p[0] * east[2], -p[1] * east[0]];
+    const angle = (q) => Math.atan2(dot(q, north), dot(q, east));
+    const vertices = corners[i].slice().sort((a, b) => angle(a) - angle(b));
+    return vertices.flatMap((a, j) => {
+      const b = vertices[(j + 1) % vertices.length];
+      return [0, 0.25, 0.5, 0.75].map((t) => unit(a.map((v, k) => v * (1 - t) + b[k] * t)));
+    });
+  });
+  const tile = atlas.naturalWidth / 12;
+  return function project(pixel, sites, ids, right, up, front) {
+    const r = 1 / pixel;
+    ctx.setTransform(r, 0, 0, -r, r, r);
+    ctx.clearRect(-1, -1, 2, 2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, 2 * Math.PI);
+    ctx.clip();
+    ctx.fillStyle = ctx.strokeStyle = "#101010";
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.imageSmoothingQuality = "medium";
+    ctx.lineWidth = pixel * 1.25;
+    ctx.lineJoin = "round";
+    rings.forEach((ring, i) => {
+      const x = sites[4 * i],
+        y = sites[4 * i + 1],
+        z = sites[4 * i + 2];
+      if (z < -radius) return;
+      // Compress the print along the radius as its tangent plane turns away.
+      const depth = Math.max(z, 0.16);
+      const k = (1 - depth) / Math.max(1e-8, x * x + y * y);
+      const a = 1 - k * x * x,
+        b = -k * x * y,
+        c = 1 - k * y * y;
+      let minX = Infinity,
+        minY = Infinity,
+        maxX = -Infinity,
+        maxY = -Infinity,
+        visible = false;
+      ctx.beginPath();
+      for (const q of ring) {
+        const qz = dot(q, front);
+        if (qz >= 0) visible = true;
+        // Continue the back of a straddling cell outside the circular clip.
+        const scale = qz >= 0 ? 1 : (1 - 0.16 * qz) / Math.sqrt(1 - qz * qz);
+        const u = dot(q, right) * scale,
+          v = dot(q, up) * scale;
+        ctx.lineTo(u, v);
+        const dx = (c * (u - x) - b * (v - y)) / depth,
+          dy = (a * (v - y) - b * (u - x)) / depth;
+        minX = Math.min(minX, dx);
+        maxX = Math.max(maxX, dx);
+        minY = Math.min(minY, dy);
+        maxY = Math.max(maxY, dy);
       }
-    }
-    return id;
-  }
-  function move(a, b) {
-    yaw = (yaw + (a[0] - b[0]) * 1.4) % (2 * pi);
-    pitch = (clamp(((pitch + (b[1] - a[1]) * 1.4) * 2) / pi) * pi) / 2;
-    draw();
-  }
-  function locate(name) {
-    focus = picker.value = name;
-    if (name) aim(groupCenter());
-    draw();
-    hint();
-  }
-  picker.onchange = () => locate(picker.value);
-  function reset() {
-    focus = picker.value = "";
-    yaw = -1.34;
-    pitch = 0.36;
-    draw();
-  }
-  reset();
-  const label = "Globe of 144 prints. Drag or use the arrow keys to spin. Press Enter to open the center print.";
-  return { label, render, reset, move, pick, place: () => focus, count: (name) => counts.get(name) };
+      if (!visible) return;
+      ctx.closePath();
+      ctx.save();
+      ctx.clip();
+      ctx.transform(a, b, -b, -c, x, y);
+      const id = ids[i],
+        size = Math.max(maxX - minX, maxY - minY) * 1.04;
+      ctx.drawImage(atlas, (id % 12) * tile, Math.floor(id / 12) * tile, tile, tile, (minX + maxX - size) / 2, (-minY - maxY - size) / 2, size, size);
+      ctx.restore();
+      ctx.stroke();
+    });
+    const shade = ctx.createRadialGradient(-0.22, 0.32, 0, 0, 0, 1);
+    shade.addColorStop(0, "rgba(255,240,207,0.05)");
+    shade.addColorStop(0.46, "rgba(19,15,17,0)");
+    shade.addColorStop(0.8, "rgba(16,14,23,0.18)");
+    shade.addColorStop(1, "rgba(9,14,21,0.48)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  };
 }

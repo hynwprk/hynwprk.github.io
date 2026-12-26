@@ -1,14 +1,17 @@
-// The globe and the hyperbolic disk share a context and a single print texture.
+// The sphere and the hyperbolic disk share a context and a single print texture.
 // Draw only on input, camera motion or resize.
 function makeSurface(canvas, atlas, select, hint, unavailable) {
-  const gl = canvas.getContext("webgl2", { alpha: true, depth: true, antialias: false, powerPreference: "low-power" });
-  if (!gl) throw Error("WebGL 2 unavailable");
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  gl.generateMipmap(gl.TEXTURE_2D);
-  if (gl.getError() !== gl.NO_ERROR) throw Error("Texture unavailable");
+  // Omit the loss handler for a software-only surface.
+  const gl = unavailable && canvas.getContext("webgl2", { alpha: true, depth: true, antialias: false, powerPreference: "low-power" });
+  if (unavailable && !gl) throw Error("WebGL 2 unavailable");
+  if (gl) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    if (gl.getError() !== gl.NO_ERROR) throw Error("Texture unavailable");
+  }
   function program(vertex, fragment) {
     const p = gl.createProgram();
     for (const [type, code] of [
@@ -42,7 +45,7 @@ function makeSurface(canvas, atlas, select, hint, unavailable) {
     const d = Math.min(2100, Math.round(canvas.clientWidth * Math.min(2.5, devicePixelRatio || 1)));
     if (d !== canvas.width || d !== canvas.height) {
       canvas.width = canvas.height = d;
-      gl.viewport(0, 0, d, d);
+      gl?.viewport(0, 0, d, d);
     }
     draw();
   }
@@ -102,7 +105,13 @@ function makeSurface(canvas, atlas, select, hint, unavailable) {
     e.preventDefault();
     hint(view.pick([0, 0]));
   };
-  canvas.addEventListener("webglcontextlost", unavailable);
-  new ResizeObserver(resize).observe(canvas);
-  return { gl, program, display, draw };
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  function dispose() {
+    observer.disconnect();
+    display(null);
+    if (gl) canvas.removeEventListener("webglcontextlost", unavailable);
+  }
+  if (gl) canvas.addEventListener("webglcontextlost", unavailable);
+  return { gl, canvas, atlas, program, display, draw, dispose };
 }

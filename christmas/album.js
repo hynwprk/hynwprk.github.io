@@ -2,18 +2,20 @@
   const $ = (id) => document.getElementById(id);
   const board = $("tiles"),
     stage = $("stage"),
-    canvas = $("field"),
+    play = $("play"),
     atlas = $("atlas");
   const cards = Array.from(board.children),
     dialog = document.querySelector("dialog"),
     picture = $("picture");
   const nav = document.querySelector("nav"),
     footer = document.querySelector("footer");
-  let disk,
-    globe,
+  let canvas = $("field"),
+    disk,
+    sphere,
     surface,
     layout = "square",
     current = 0,
+    shuffled = false,
     order = [];
   const number = (n) => String(n).padStart(3, "0");
   const square = makeSquare(stage, board, cards, open, hint);
@@ -53,28 +55,24 @@
     const front = leads.map((key) => cards.findIndex((card) => card.dataset.key === key)).filter((id) => id >= 0);
     // Relatively prime stride spreads the year's colours and cities through each octagon.
     const rest = cards.map((_, i) => (i * 47) % cards.length).filter((id) => !front.includes(id));
+    shuffled = false;
     order = front.concat(rest);
     paint();
     disk?.reset();
-    globe?.reset();
-    hint();
+    sphere?.reset();
     square.reset();
   }
   function paint() {
     square.paint(order);
     disk?.paint(order);
+    sphere?.paint(shuffled ? order : null);
     hint();
   }
   function hint(id) {
-    const card = cards[id],
-      isGlobe = layout === "globe";
-    const focus = isGlobe && globe.place();
-    const location = card?.dataset.place || focus;
-    const count = location && isGlobe ? globe.count(location) : cards.length;
-    $("total").textContent = location || cards.length + " prints";
+    const card = cards[id];
+    $("total").textContent = card?.dataset.place || cards.length + " prints";
     if (card) $("hint").textContent = card.dataset.month;
-    else if (focus) $("hint").textContent = count + (count === 1 ? " print" : " prints");
-    else if (isGlobe) $("hint").textContent = "Drag to spin";
+    else if (layout === "sphere") $("hint").textContent = "Drag to spin";
     else if (layout === "disk") $("hint").textContent = "Drag to explore";
     else $("hint").textContent = matchMedia("(pointer: coarse)").matches ? "Pinch to zoom" : "Scroll to zoom";
   }
@@ -83,16 +81,77 @@
     canvas.hidden = next === "square";
     stage.hidden = next !== "square";
     $("magnification").hidden = stage.hidden;
-    $("geo").hidden = next !== "globe";
-    $("shuffle").hidden = next === "globe";
-    for (const name of ["globe", "disk", "square"]) $(name).setAttribute("aria-pressed", String(name === next));
-    surface?.display(next === "globe" ? globe : next === "disk" ? disk : null);
+    play.hidden = next !== "sphere";
+    for (const name of ["sphere", "disk", "square"]) $(name).setAttribute("aria-pressed", String(name === next));
+    surface?.display(next === "sphere" ? sphere : next === "disk" ? disk : null);
     hint();
+    updateRotation();
   }
-  function fallback() {
-    disk = globe = null;
-    nav.hidden = true;
-    mode("square");
+
+  // Stop drawing when the artwork is obscured or someone is aiming at a print.
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !reducedMotion.matches,
+    hover = false,
+    timer;
+  function updateRotation() {
+    clearInterval(timer);
+    play.classList.toggle("paused", !playing);
+    play.title = playing ? "Pause rotation" : "Start rotation";
+    play.setAttribute("aria-label", play.title);
+    if (!playing || layout !== "sphere" || hover || dialog.open || document.hidden) return;
+    let previous = performance.now();
+    timer = setInterval(
+      () => {
+        const now = performance.now();
+        sphere.spin(Math.min(80, now - previous) * 0.000062);
+        previous = now;
+      },
+      1000 / (surface.gl ? 30 : 20)
+    );
+  }
+  function setPlaying(value) {
+    playing = value;
+    updateRotation();
+  }
+  play.onclick = () => setPlaying(!playing);
+  reducedMotion.addEventListener("change", () => setPlaying(!reducedMotion.matches));
+  document.addEventListener("visibilitychange", updateRotation);
+  dialog.addEventListener("close", updateRotation);
+  function bindMotion() {
+    hover = false;
+    canvas.onpointerenter = (event) => {
+      if (event.pointerType === "mouse") {
+        hover = true;
+        updateRotation();
+      }
+    };
+    canvas.addEventListener("pointerleave", () => {
+      hover = false;
+      updateRotation();
+    });
+    const pause = () => {
+      if (layout === "sphere" && playing) setPlaying(false);
+    };
+    canvas.addEventListener("pointerdown", pause);
+    canvas.addEventListener("keydown", pause);
+  }
+
+  function softwareSphere() {
+    // A canvas that has acquired WebGL cannot switch to a 2D context in place.
+    surface?.dispose();
+    const replacement = canvas.cloneNode(false);
+    canvas.replaceWith(replacement);
+    canvas = replacement;
+    surface = makeSurface(canvas, atlas, open, hint);
+    sphere = makeSphere(surface, cards);
+    disk = null;
+    $("disk").hidden = true;
+    bindMotion();
+  }
+  function onContextLost() {
+    softwareSphere();
+    if (shuffled) sphere.paint(order);
+    mode(layout === "square" ? "square" : "sphere");
   }
   async function start() {
     try {
@@ -113,13 +172,21 @@
         css.textContent = ".tile{background-image:url(" + JSON.stringify(atlas.src) + ")}";
         document.head.append(css);
       }
-      surface = makeSurface(canvas, atlas, open, hint, fallback);
-      disk = makeDisk(surface);
       try {
-        globe = makeGlobe(surface, cards, hint);
+        surface = makeSurface(canvas, atlas, open, hint, onContextLost);
+        sphere = makeSphere(surface, cards);
+        bindMotion();
       } catch (error) {
-        $("globe").hidden = true;
-        console.warn("Globe unavailable.", error);
+        console.warn("Using the 2D canvas for the sphere.", error);
+        softwareSphere();
+      }
+      if (surface.gl) {
+        try {
+          disk = makeDisk(surface);
+        } catch (error) {
+          $("disk").hidden = true;
+          console.warn("Disk unavailable.", error);
+        }
       }
     } catch (error) {
       console.warn("Using the square layout.", error);
@@ -130,12 +197,12 @@
         });
     }
     curate();
-    nav.hidden = !disk;
+    nav.hidden = !sphere;
     $("loading").hidden = true;
     footer.hidden = false;
-    mode(globe ? "globe" : disk ? "disk" : "square");
+    mode(sphere ? "sphere" : "square");
   }
-  $("globe").onclick = () => mode("globe");
+  $("sphere").onclick = () => mode("sphere");
   $("disk").onclick = () => mode("disk");
   $("square").onclick = () => mode("square");
   $("reset").onclick = curate;
@@ -144,6 +211,7 @@
       const j = Math.floor(Math.random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
+    shuffled = true;
     paint();
   };
   const hash = (id) => "#postcard-" + cards[id].dataset.key;
@@ -152,11 +220,6 @@
     history.pushState({ gallery: true }, "", hash(id));
     show(id);
   }
-  function activeGroup(id) {
-    const focus = layout === "globe" && globe.place();
-    if (focus && cards[id].dataset.place === focus) return cards.filter((card) => card.dataset.place === focus);
-    return cards;
-  }
   function show(id) {
     const card = cards[id],
       info = card.dataset;
@@ -164,12 +227,13 @@
     $("name").textContent = info.title;
     $("details").textContent = info.place + (info.estimated ? " (estimated)" : "") + " · " + info.month + " 2026";
     $("style").textContent = info.style;
-    const group = activeGroup(id);
-    $("count").textContent = number(group.indexOf(card) + 1) + " / " + group.length;
-    $("prev").disabled = $("next").disabled = group.length < 2;
+    $("count").textContent = number(id + 1) + " / " + cards.length;
     picture.alt = card.getAttribute("aria-label");
     picture.src = card.href;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      updateRotation();
+    }
   }
   function route() {
     const key = location.hash === "#postcard-palma" ? "#postcard-mallorca-cathedral" : location.hash;
@@ -185,9 +249,7 @@
     }
   }
   function step(direction) {
-    const group = activeGroup(current);
-    const index = (group.indexOf(cards[current]) + direction + group.length) % group.length;
-    const id = cards.indexOf(group[index]);
+    const id = (current + direction + cards.length) % cards.length;
     history.replaceState(history.state, "", hash(id));
     show(id);
   }
