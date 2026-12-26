@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>2026 / Hyunwoo Park — Christmas</title>
+    <meta name="description" content="Hyunwoo Park’s 2026 in 24 illustrated squares. Spin the sphere or explore the perfect square." />
+    <meta name="theme-color" content="#101011" />
+    <meta property="og:title" content="2026 / Hyunwoo Park" />
+    <meta property="og:description" content="24 favorites, one year." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://hynwprk.github.io/christmas/art/new-york.webp" />
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="album.css" />
+    <script defer src="sphere.js"></script>
+    <script defer src="album.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>2026</h1>
+      <a class="author" href="https://hynwprk.github.io/">Hyunwoo Park</a>
+      <nav aria-label="Projection" hidden>
+        <button id="sphere" aria-pressed="true">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9.5" />
+            <ellipse cx="12" cy="12" rx="4" ry="9.5" />
+            <path d="M2.5 12h19" /></svg
+          >Sphere
+        </button>
+        <button id="square" aria-pressed="false">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 3h18v18H3z M3 14h11V3m0 7h7m-11 4v7m4-11v7h7" /></svg
+          >Square
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="work">
+        <!-- Order-24 perfect squared square, side 120. Coordinates use the first code at https://djm.cc/24-simple-sqsq.bouwkamp.txt -->
+        <div id="tiles">
+          <a
+            href="art/new-york.webp"
+            data-key="new-york"
+            data-style="New York comic-book halftones"
+            data-place="New York City"
+            data-month="September"
+            data-title="Ferry lights"
+            class="tile"
+            style="--x: 0; --y: 0; --size: 47"
+            aria-label="Ferry lights, New York City, September"
+          >
+            <img
+              src="art/new-york.webp"
+              width="384"
+              height="384"
+              alt="Three friends in front of the Manhattan skyline and two blue beams of light."
+            />
+          </a>
+          <a
+            href="art/redwoods.webp"
+            data-key="redwoods"
+            data-style="California color woodcut"
+            data-place="Woodside"
+            data-month="October"
+            data-title="Under the redwoods"
+            class="tile"
+            style="--x: 47; --y: 0; --size: 32"
+            aria-label="Under the redwoods, Woodside, October"
+          >
+            <img src="art/redwoods.webp" width="384" height="384" alt="Sun slants through a redwood grove onto a winding path." />
+          </a>
+          <a
+            href="art/palace.webp"
+            data-key="palace"
+            data-style="Gongbi painting on silk"
+            data-place="Beijing"
+            data-month="March"
+            data-title="At the palace gate"
+            class="tile"
+            style="--x: 79; --y: 0; --size: 41"
+            aria-label="At the palace gate, Beijing, March"
+          >
+            <img src="art/palace.webp" width="384" height="384" alt="A black cloak and a jeweled headdress against a red door studded with gold." />
+          </a>
+          <a
+            href="art/rooftop.webp"
+            data-key="rooftop"
+            data-style="New England oil painting"
+            data-place="Cambridge, MA"
+            data-month="June"
+            data-title="Up on the roof"
+            class="tile"
+            style="--x: 47; --y: 32; --size: 15"
+            aria-label="Up on the roof, Cambridge, MA, June"
+          >
+            <img src="art/rooftop-sm.webp" width="384" height="384" alt="Four friends at a rooftop table under a peach sunset." />
+          </a>
+          <a
+            href="art/sunset.webp"
+            data-key="sunset"
+            data-style="West Coast woodblock print"
+            data-place="San Francisco"
+            data-month="October"
+            data-title="Right on time"
+            class="tile"
+            style="--x: 62; --y: 32; --size: 17"
+            aria-label="Right on time, San Francisco, October"
+          >
+            <img src="art/sunset-sm.webp" width="384" height="384" alt="The sun sets directly behind a passing ship." />
+          </a>
+          <a
+            href="art/courtyard.webp"
+            data-key="courtyard"
+            data-style="Architectural screenprint"
+            data-place="Shenzhen"
+            data-month="February"
+            data-title="Looking down"
+            class="tile"
+            style="--x: 79; --y: 41; --size: 8"
+            aria-label="Looking down, Shenzhen, February"
+          >
+            <img
+              src="art/courtyard-sm.webp"
+              width="384"
+              height="384"
+              alt="A view straight down between two weathered apartment buildings into a leafy courtyard."
+            />
+          </a>
+          <a
+            href="art/terrace.webp"
+            data-key="terrace"
+            data-style="English storybook watercolor"
+            data-place="London"
+            data-month="August"
+            data-title="A toast at dusk"
+            class="tile"
+            style="--x: 87; --y: 41; --size: 33"
+            aria-label="A toast at dusk, London, August"
+          >
+            <img src="art/terrace.webp" width="384" height="384" alt="Five friends dressed for the evening raise their glasses on a terrace." />
+          </a>
+          <a
+            href="art/ballpark.webp"
+            data-key="ballpark"
+            data-style="Philadelphia mural painting"
+            data-place="Philadelphia"
+            data-month="September"
+            data-title="Under the floodlights"
+            class="tile"
+            style="--x: 0; --y: 47; --size: 19"
+            aria-label="Under the floodlights, Philadelphia, September"
+          >
+            <img src="art/ballpark-sm.webp" width="384" height="384" alt="Two friends cheering in the stands during a night game." />
+          </a>
+          <a
+            href="art/swans.webp"
+            data-key="swans"
+            data-style="William Morris and the Arts and Crafts movement"
+            data-place="London"
+            data-month="September"
+            data-title="In tandem"
+            class="tile"
+            style="--x: 19; --y: 47; --size: 20"
+            aria-label="In tandem, London, September"
+          >
+            <img src="art/swans-sm.webp" width="384" height="384" alt="A white swan and a black swan cross the rippled water of Hyde Park." />
+          </a>
+          <a
+            href="art/canal-boat.webp"
+            data-key="canal-boat"
+            data-style="Rembrandt’s light and shadow"
+            data-place="Amsterdam"
+            data-month="December"
+            data-title="Room for three"
+            class="tile"
+            style="--x: 39; --y: 47; --size: 23"
+            aria-label="Room for three, Amsterdam, December"
+          >
+            <img
+              src="art/canal-boat-sm.webp"
+              width="384"
+              height="384"
+              alt="Three friends, one in a Santa hat, sit by a canal boat window with a map."
+            />
+          </a>
+          <a
+            href="art/bouquets.webp"
+            data-key="bouquets"
+            data-style="English fantasy illustration"
+            data-place="London"
+            data-month="July"
+            data-title="Two bouquets"
+            class="tile"
+            style="--x: 62; --y: 49; --size: 25"
+            aria-label="Two bouquets, London, July"
+          >
+            <img src="art/bouquets-sm.webp" width="384" height="384" alt="Three friends with two bunches of flowers under a canopy of leaves." />
+          </a>
+          <a
+            href="art/diner.webp"
+            data-key="diner"
+            data-style="Warhol’s Pop Art"
+            data-place="Pittsburgh"
+            data-month="May"
+            data-title="Lunch break"
+            class="tile"
+            style="--x: 0; --y: 66; --size: 14"
+            aria-label="Lunch break, Pittsburgh, May"
+          >
+            <img src="art/diner-sm.webp" width="384" height="384" alt="Two friends with a sandwich and a thumbs-up at an orange diner counter." />
+          </a>
+          <a
+            href="art/bridges.webp"
+            data-key="bridges"
+            data-style="Dutch Golden Age oils"
+            data-place="Amsterdam"
+            data-month="December"
+            data-title="Rings of light"
+            class="tile"
+            style="--x: 14; --y: 66; --size: 5"
+            aria-label="Rings of light, Amsterdam, December"
+          >
+            <img src="art/bridges-sm.webp" width="384" height="384" alt="Light from the arches of a brick bridge forms golden rings on a canal." />
+          </a>
+          <a
+            href="art/neon.webp"
+            data-key="neon"
+            data-style="Boston street art"
+            data-place="Cambridge, MA"
+            data-month="May"
+            data-title="Blacklight"
+            class="tile"
+            style="--x: 19; --y: 67; --size: 4"
+            aria-label="Blacklight, Cambridge, MA, May"
+          >
+            <img src="art/neon-sm.webp" width="384" height="384" alt="Two friends crouch in front of a wall of neon shapes." />
+          </a>
+          <a
+            href="art/cat.webp"
+            data-key="cat"
+            data-style="Bay Area screenprint"
+            data-place="Hillsborough"
+            data-month="October"
+            data-title="A closer look"
+            class="tile"
+            style="--x: 23; --y: 67; --size: 13"
+            aria-label="A closer look, Hillsborough, October"
+          >
+            <img src="art/cat-sm.webp" width="384" height="384" alt="A black and white cat leans into the camera beside Hyunwoo." />
+          </a>
+          <a
+            href="art/twin-peaks.webp"
+            data-key="twin-peaks"
+            data-style="Coit Tower murals"
+            data-place="San Francisco"
+            data-month="November"
+            data-title="Bear on the hill"
+            class="tile"
+            style="--x: 36; --y: 67; --size: 3"
+            aria-label="Bear on the hill, San Francisco, November"
+          >
+            <img
+              src="art/twin-peaks-sm.webp"
+              width="384"
+              height="384"
+              alt="Two friends pose above the city, one in a brown animal suit with round ears."
+            />
+          </a>
+          <a
+            href="art/the-peak.webp"
+            data-key="the-peak"
+            data-style="Lingnan ink and wash"
+            data-place="Hong Kong"
+            data-month="January"
+            data-title="From the Peak"
+            class="tile"
+            style="--x: 36; --y: 70; --size: 10"
+            aria-label="From the Peak, Hong Kong, January"
+          >
+            <img
+              src="art/the-peak-sm.webp"
+              width="384"
+              height="384"
+              alt="Two friends spread their arms above Victoria Harbour in the evening haze."
+            />
+          </a>
+          <a
+            href="art/loop.webp"
+            data-key="loop"
+            data-style="Chinese modernist poster art"
+            data-place="Beijing"
+            data-month="February"
+            data-title="Arms wide"
+            class="tile"
+            style="--x: 46; --y: 70; --size: 16"
+            aria-label="Arms wide, Beijing, February"
+          >
+            <img src="art/loop-sm.webp" width="384" height="384" alt="Two friends spread their arms beneath the angular loop of the CCTV building." />
+          </a>
+          <a
+            href="art/stanford.webp"
+            data-key="stanford"
+            data-style="California regionalist gouache"
+            data-place="Stanford"
+            data-month="April"
+            data-title="Between the arches"
+            class="tile"
+            style="--x: 14; --y: 71; --size: 9"
+            aria-label="Between the arches, Stanford, April"
+          >
+            <img src="art/stanford-sm.webp" width="384" height="384" alt="Three friends in the sun next to a sandstone arcade." />
+          </a>
+          <a
+            href="art/ocean-beach.webp"
+            data-key="ocean-beach"
+            data-style="California plein air painting"
+            data-place="San Francisco"
+            data-month="November"
+            data-title="Shoes off"
+            class="tile"
+            style="--x: 62; --y: 74; --size: 12"
+            aria-label="Shoes off, San Francisco, November"
+          >
+            <img src="art/ocean-beach-sm.webp" width="384" height="384" alt="Two friends at Ocean Beach, one holding his shoes up above the surf." />
+          </a>
+          <a
+            href="art/palma.webp"
+            data-key="palma"
+            data-style="Picasso’s Mediterranean Cubism"
+            data-place="Palma"
+            data-month="August"
+            data-title="Cathedral in the sun"
+            class="tile"
+            style="--x: 74; --y: 74; --size: 46"
+            aria-label="Cathedral in the sun, Palma, August"
+          >
+            <img src="art/palma.webp" width="384" height="384" alt="Hyunwoo in a white shirt in front of Palma Cathedral, reflected in blue water." />
+          </a>
+          <a
+            href="art/oxford.webp"
+            data-key="oxford"
+            data-style="British fantasy illustration"
+            data-place="Oxford"
+            data-month="July"
+            data-title="After hours"
+            class="tile"
+            style="--x: 0; --y: 80; --size: 40"
+            aria-label="After hours, Oxford, July"
+          >
+            <img src="art/oxford.webp" width="384" height="384" alt="Two figures face the glowing Radcliffe Camera as a white owl flies overhead." />
+          </a>
+          <a
+            href="art/mallorca.webp"
+            data-key="mallorca"
+            data-style="Spanish Cubism"
+            data-place="Mallorca"
+            data-month="August"
+            data-title="On the rocks"
+            class="tile"
+            style="--x: 40; --y: 80; --size: 6"
+            aria-label="On the rocks, Mallorca, August"
+          >
+            <img src="art/mallorca-sm.webp" width="384" height="384" alt="Three friends sit with drinks on the rocks by the sea at sunset." />
+          </a>
+          <a
+            href="art/paris.webp"
+            data-key="paris"
+            data-style="Matisse’s Fauvist interiors"
+            data-place="Paris"
+            data-month="December"
+            data-title="Table for four"
+            class="tile"
+            style="--x: 40; --y: 86; --size: 34"
+            aria-label="Table for four, Paris, December"
+          >
+            <img src="art/paris.webp" width="384" height="384" alt="Four friends at dinner by a Christmas tree in a red dining room." />
+          </a>
+        </div>
+        <canvas
+          id="ball"
+          hidden
+          tabindex="0"
+          aria-label="Rotate with arrow keys, press Enter to open the center image or choose Square for keyboard access to every image."
+        ></canvas>
+      </div>
+    </main>
+    <footer hidden>
+      <button id="shuffle">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M2 6h3c5.5 0 8 12 14 12h3m-3-3 3 3-3 3M2 18h3c2 0 3.6-1.5 5-3.5M14 9.5C15.4 7.5 17 6 19 6h3m-3-3 3 3-3 3" /></svg
+        >Shuffle
+      </button>
+      <div id="hint"></div>
+      <button id="play" aria-label="Pause rotation">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <g class="pause"><path d="M9 5v14m6-14v14" stroke-width="2.5" /></g>
+          <path class="resume" d="M7 4l12 8-12 8z" fill="currentColor" />
+        </svg>
+      </button>
+    </footer>
+    <dialog aria-labelledby="name" aria-describedby="details style">
+      <div class="viewer">
+        <button id="close" aria-label="Close">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 5l14 14M5 19 19 5" />
+          </svg>
+        </button>
+        <img id="picture" alt="" width="900" height="900" />
+        <div class="label">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="name"></h2>
+            <p id="details"></p>
+            <p id="style"></p>
+          </div>
+          <div class="navigation">
+            <button id="prev" aria-label="Previous picture">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 12H4m7-7-7 7 7 7" />
+              </svg>
+            </button>
+            <span id="count"></span>
+            <button id="next" aria-label="Next picture">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-7-7 7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>
