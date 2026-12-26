@@ -18,7 +18,7 @@
     shuffled = false,
     order = [];
   const number = (n) => String(n).padStart(3, "0");
-  const square = makeSquare(stage, board, cards, open, hint, atlas);
+  const square = makeSquare(stage, board, cards, open, hint);
   // The order of the links and the full-screen viewer stays chronological.
   // Pick the central group on the disk and the largest panels in the square.
   function curate() {
@@ -81,28 +81,24 @@
     canvas.hidden = next === "square";
     stage.hidden = next !== "square";
     $("magnification").hidden = stage.hidden;
-    play.hidden = next === "disk";
+    play.hidden = next !== "sphere";
     for (const name of ["sphere", "disk", "square"]) $(name).setAttribute("aria-pressed", String(name === next));
     surface?.display(next === "sphere" ? sphere : next === "disk" ? disk : null);
     hint();
-    updatePlayback();
+    updateRotation();
   }
 
   // Stop drawing when the artwork is obscured or someone is aiming at a print.
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  let spinning = !reducedMotion.matches,
-    shuffling = !reducedMotion.matches,
+  let playing = !reducedMotion.matches,
     hover = false,
     timer;
-  function updatePlayback() {
+  function updateRotation() {
     clearInterval(timer);
-    const playing = layout === "square" ? shuffling : spinning;
-    const visible = !document.hidden && !dialog.open;
     play.classList.toggle("paused", !playing);
-    play.title = (playing ? "Pause " : "Start ") + (layout === "square" ? "automatic shuffle" : "rotation");
+    play.title = playing ? "Pause rotation" : "Start rotation";
     play.setAttribute("aria-label", play.title);
-    square.playback(layout === "square" && visible, shuffling, reducedMotion.matches);
-    if (!spinning || layout !== "sphere" || hover || !visible) return;
+    if (!playing || layout !== "sphere" || hover || dialog.open || document.hidden) return;
     let previous = performance.now();
     timer = setInterval(
       () => {
@@ -113,34 +109,28 @@
       1000 / (surface.gl ? 30 : 20)
     );
   }
-  play.onclick = () => {
-    if (layout === "square") shuffling = !shuffling;
-    else spinning = !spinning;
-    updatePlayback();
-  };
-  reducedMotion.addEventListener("change", () => {
-    spinning = shuffling = !reducedMotion.matches;
-    updatePlayback();
-  });
-  document.addEventListener("visibilitychange", updatePlayback);
-  dialog.addEventListener("close", updatePlayback);
+  function setPlaying(value) {
+    playing = value;
+    updateRotation();
+  }
+  play.onclick = () => setPlaying(!playing);
+  reducedMotion.addEventListener("change", () => setPlaying(!reducedMotion.matches));
+  document.addEventListener("visibilitychange", updateRotation);
+  dialog.addEventListener("close", updateRotation);
   function bindMotion() {
     hover = false;
     canvas.onpointerenter = (event) => {
       if (event.pointerType === "mouse") {
         hover = true;
-        updatePlayback();
+        updateRotation();
       }
     };
     canvas.addEventListener("pointerleave", () => {
       hover = false;
-      updatePlayback();
+      updateRotation();
     });
     const pause = () => {
-      if (layout === "sphere" && spinning) {
-        spinning = false;
-        updatePlayback();
-      }
+      if (layout === "sphere" && playing) setPlaying(false);
     };
     canvas.addEventListener("pointerdown", pause);
     canvas.addEventListener("keydown", pause);
@@ -218,7 +208,6 @@
   $("square").onclick = () => mode("square");
   $("reset").onclick = curate;
   $("shuffle").onclick = () => {
-    if (layout === "square") return square.shuffle();
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
@@ -244,7 +233,7 @@
     picture.src = card.href;
     if (!dialog.open) {
       dialog.showModal();
-      updatePlayback();
+      updateRotation();
     }
   }
   function route() {
